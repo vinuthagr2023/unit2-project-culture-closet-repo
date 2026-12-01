@@ -18,7 +18,10 @@ public class UserController {
     public UserController(UserRepository userRepository){
         this.userRepository = userRepository;
     }
-
+    @PostMapping
+    public User addNewUser(@RequestBody User user){
+        return userRepository.save(user) ;
+    }
 
 
 
