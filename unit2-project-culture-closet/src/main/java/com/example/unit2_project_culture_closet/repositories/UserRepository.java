@@ -8,5 +8,6 @@ import java.util.Optional;
 public interface UserRepository extends JpaRepository<User, Long> {
    // use it for both registration (checking duplicate emails) and login (finding the user)
     Optional<User> findByEmail(String email);
+    boolean existsByEmail(String email);
 
 }
