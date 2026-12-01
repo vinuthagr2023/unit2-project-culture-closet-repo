@@ -3,7 +3,8 @@ package com.example.unit2_project_culture_closet.models;
 import jakarta.persistence.*;
 
 @Entity
-@Table(name = "users")
+@Table(name = "users",
+uniqueConstraints = @UniqueConstraint(columnNames = "email"))
 public class User {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -16,8 +17,7 @@ public class User {
 
     public User(){}
 
-    public User(long id, String fullName, String email, String password, String phoneNo) {
-        this.id = id;
+    public User(String fullName, String email, String password, String phoneNo) {
         this.fullName = fullName;
         this.email = email;
         this.password = password;
