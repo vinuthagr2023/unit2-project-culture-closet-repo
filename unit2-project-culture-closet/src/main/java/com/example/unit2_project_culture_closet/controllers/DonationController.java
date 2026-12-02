@@ -30,5 +30,11 @@ public class DonationController {
         return new ResponseEntity<>(donations, HttpStatus.OK);
     }
 
+    @GetMapping("/{id}")
+    public ResponseEntity getDressById(@PathVariable Long id){
+        Donation donation = donationRepository.findById(id).orElse(null);
+        return new ResponseEntity(donation,HttpStatus.OK);
+    }
+
 
 }
