@@ -4,11 +4,10 @@ package com.example.unit2_project_culture_closet.controllers;
 import com.example.unit2_project_culture_closet.models.User;
 import com.example.unit2_project_culture_closet.repositories.UserRepository;
 
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.security.crypto.password.PasswordEncoder;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequestMapping("/users")
@@ -33,9 +32,14 @@ public class UserController {
         return userRepository.save(user) ;
     }
 
+    @GetMapping("/{id}")
+    public ResponseEntity<User> getUserProfile(@PathVariable Long id){
+        User user = userRepository.findById(id).orElse(null);
+        if (user == null) {
+            return new ResponseEntity<>(HttpStatus.NOT_FOUND);
+        }
 
-
-
-
+        return new ResponseEntity<>(user, HttpStatus.OK);
+    }
 
 }
