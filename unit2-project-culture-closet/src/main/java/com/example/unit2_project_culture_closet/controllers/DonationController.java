@@ -23,4 +23,12 @@ public class DonationController {
         return donationRepository.save(donation);
     }
 
+
+    @GetMapping
+    public ResponseEntity<List<Donation>> getAllDresses() {
+        List<Donation> donations = donationRepository.findAll();
+        return new ResponseEntity<>(donations, HttpStatus.OK);
+    }
+
+
 }
