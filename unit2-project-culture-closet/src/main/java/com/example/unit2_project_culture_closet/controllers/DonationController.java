@@ -36,5 +36,35 @@ public class DonationController {
         return new ResponseEntity(donation,HttpStatus.OK);
     }
 
+    @PutMapping("/{id}")
+    public Donation updateDress(@PathVariable Long id,@RequestBody Donation updatedDonation){
+
+        Donation existingDonation = donationRepository.findById(id).orElse(null);
+
+        if (existingDonation == null) {
+            return null;
+        }
+
+        existingDonation.setItemName(updatedDonation.getItemName());
+        existingDonation.setCultureTradition(updatedDonation.getCultureTradition());
+        existingDonation.setGender(updatedDonation.getGender());
+        existingDonation.setAge(updatedDonation.getAge());
+        existingDonation.setCondition(updatedDonation.getCondition());
+        existingDonation.setImageUrl(updatedDonation.getImageUrl());
+        existingDonation.setAvailable(updatedDonation.getAvailable());
+        return donationRepository.save(existingDonation)  ;
+    }
+
+    @DeleteMapping("/{id}")
+    public ResponseEntity<String> deleteDressById(@PathVariable Long id){
+        Donation existingDonation = donationRepository.findById(id).orElse(null);
+
+        if (existingDonation == null) {
+            return new ResponseEntity<>("Donation not found", HttpStatus.NOT_FOUND);
+        }
+         donationRepository.deleteById(id);
+        return new ResponseEntity<>("Donation deleted successfully", HttpStatus.OK);
+    }
+
 
 }
