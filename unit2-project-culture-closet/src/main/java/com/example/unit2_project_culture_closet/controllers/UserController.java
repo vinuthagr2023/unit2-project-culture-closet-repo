@@ -42,4 +42,17 @@ public class UserController {
         return new ResponseEntity<>(user, HttpStatus.OK);
     }
 
+    @PutMapping("/{id}")
+    public ResponseEntity<User> updateProfile(@PathVariable Long id,@RequestBody User updatedUser){
+        User existingUser = userRepository.findById(id).orElse(null);
+        if(existingUser==null){
+            return new ResponseEntity<>(HttpStatus.NOT_FOUND);
+        }
+        existingUser.setEmail(updatedUser.getEmail());
+        existingUser.setFullName(updatedUser.getFullName());
+        existingUser.setPhoneNo(updatedUser.getPhoneNo());
+
+        return new ResponseEntity<>(userRepository.save(existingUser),HttpStatus.OK);
+    }
+
 }
