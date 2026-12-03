@@ -140,6 +140,25 @@ public class DonationRequestController {
         }
 
         request.setUpdatedTime(LocalDateTime.now());
+        //Save the request
+        DonationRequest savedRequest = donationRequestRepository.save(request);
+        donationRepository.save(savedRequest.getDonation());
+
+        DonationRequestResponse response = new DonationRequestResponse(
+                savedRequest.getId(),
+                savedRequest.getDonation().getId(),
+                savedRequest.getDonation().getItemName(),
+                savedRequest.getRequester().getId(),
+                savedRequest.getRequester().getFullName(),
+                savedRequest.getStatus(),
+                savedRequest.getRequestDate(),
+                savedRequest.getUpdatedTime(),
+                savedRequest.getPickupDate(),
+                savedRequest.getRequesterNotes(),
+                savedRequest.getPickupDetails()
+        );
+
+        return new ResponseEntity<>(response, HttpStatus.OK);
     }
 
 
