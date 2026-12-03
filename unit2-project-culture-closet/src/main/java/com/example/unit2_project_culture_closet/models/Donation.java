@@ -14,6 +14,7 @@ public class Donation {
     private String cultureTradition;
     private String gender;
     private String age;
+    @Column(name = "clothing_condition")
     private String condition;
     private String imageUrl;
     private Boolean available = true;
