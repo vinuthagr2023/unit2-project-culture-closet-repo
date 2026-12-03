@@ -98,7 +98,12 @@ public class DonationRequestController {
     );
     return response;
 }
+    @PutMapping("/{id}/status")
+    public ResponseEntity<DonationRequestResponse> updateRequestStatus(
+            @PathVariable Long id,  @RequestBody StatusInput input){
 
+
+    }
 
 
 }
