@@ -127,6 +127,19 @@ public class DonationRequestController {
         if(!"ACCEPTED".equals(status) && !"REJECTED".equals(status)) {
             throw new RuntimeException("Invalid status");
         }
+        // Updating the status and donation availability
+        if(status.equals("ACCEPTED")){
+            request.setStatus("ACCEPTED");
+            request.getDonation().setAvailable(false);
+            request.setPickupDate(input.getPickupDate());
+            request.setPickupDetails(input.getPickupDetails());
+
+        }else {
+            request.setStatus("REJECTED");
+            request.getDonation().setAvailable(true);
+        }
+
+        request.setUpdatedTime(LocalDateTime.now());
     }
 
 
