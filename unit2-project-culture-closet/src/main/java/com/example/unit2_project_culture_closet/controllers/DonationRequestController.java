@@ -190,4 +190,33 @@ public class DonationRequestController {
         return new ResponseEntity<>(response, HttpStatus.OK);
     }
 
+    @GetMapping("/{id}")
+    public ResponseEntity<DonationRequestResponse> getRequestById(
+            @PathVariable Long id) {
+
+        DonationRequest request = donationRequestRepository
+                .findById(id)
+                .orElse(null);
+
+        if (request == null) {
+            return new ResponseEntity<>(HttpStatus.NOT_FOUND);
+        }
+
+        DonationRequestResponse response = new DonationRequestResponse(
+                request.getId(),
+                request.getDonation().getId(),
+                request.getDonation().getItemName(),
+                request.getRequester().getId(),
+                request.getRequester().getFullName(),
+                request.getStatus(),
+                request.getRequestDate(),
+                request.getUpdatedTime(),
+                request.getPickupDate(),
+                request.getRequesterNotes(),
+                request.getPickupDetails()
+        );
+
+        return new ResponseEntity<>(response, HttpStatus.OK);
+    }
+
 }
