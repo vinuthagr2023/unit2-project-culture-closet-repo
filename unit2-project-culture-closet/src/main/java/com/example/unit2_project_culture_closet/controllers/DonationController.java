@@ -1,5 +1,6 @@
 package com.example.unit2_project_culture_closet.controllers;
 
+import com.example.unit2_project_culture_closet.dto.DonationResponse;
 import com.example.unit2_project_culture_closet.models.Donation;
 import com.example.unit2_project_culture_closet.repositories.DonationRepository;
 import org.springframework.http.HttpStatus;
@@ -31,9 +32,17 @@ public class DonationController {
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity getDressById(@PathVariable Long id){
+    public ResponseEntity<DonationResponse> getDressById(@PathVariable Long id) {
+
         Donation donation = donationRepository.findById(id).orElse(null);
-        return new ResponseEntity(donation,HttpStatus.OK);
+
+        if (donation == null) {
+            return new ResponseEntity<>(HttpStatus.NOT_FOUND);
+        }
+
+        DonationResponse response = new DonationResponse(donation);
+
+        return new ResponseEntity<>(response, HttpStatus.OK);
     }
 
     @PutMapping("/{id}")
