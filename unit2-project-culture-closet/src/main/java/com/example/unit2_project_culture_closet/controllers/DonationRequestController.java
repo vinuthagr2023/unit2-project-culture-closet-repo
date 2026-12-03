@@ -109,6 +109,24 @@ public class DonationRequestController {
         if (request == null) {
             throw new RuntimeException("Request not found");
         }
+
+        // getting donor
+        User donor = request.getDonation().getDonor();
+
+        Long userId = input.getUserId();
+        String status = input.getStatus();
+        //logged-in user's ID matches the donor ID
+        if (!donor.getId().equals(userId)) {
+            throw new RuntimeException("You are not authorized to update this request");
+        }
+
+        if (!"PENDING".equals(request.getStatus())) {
+            throw new RuntimeException("Only pending requests can be updated");
+        }
+
+        if(!"ACCEPTED".equals(status) && !"REJECTED".equals(status)) {
+            throw new RuntimeException("Invalid status");
+        }
     }
 
 
