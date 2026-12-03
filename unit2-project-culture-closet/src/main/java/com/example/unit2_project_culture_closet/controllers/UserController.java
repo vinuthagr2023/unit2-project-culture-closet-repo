@@ -24,13 +24,21 @@ public class UserController {
     }
 
     @PostMapping
-    public User addNewUser(@RequestBody User user){
+    public UserResponse addNewUser(@RequestBody User user){
         if (userRepository.existsByEmail(user.getEmail())) {
             throw new RuntimeException("Email already registered!");
         }
         // Hash the password before saving
         user.setPassword(passwordEncoder.encode(user.getPassword()));
-        return userRepository.save(user) ;
+    // saves the user, including the BCrypt-hashed password, in MySQL
+        User savedUser = userRepository.save(user);
+    // Return only safe fields
+        return new UserResponse(
+                savedUser.getId(),
+                savedUser.getFullName(),
+                savedUser.getEmail(),
+                savedUser.getPhoneNo()
+        );
     }
 
     @GetMapping("/{id}")
@@ -51,7 +59,8 @@ public class UserController {
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<User> updateProfile(@PathVariable Long id,@RequestBody User updatedUser){
+    public ResponseEntity<UserResponse> updateProfile(@PathVariable Long id,
+                                                      @RequestBody User updatedUser){
         User existingUser = userRepository.findById(id).orElse(null);
         if(existingUser==null){
             return new ResponseEntity<>(HttpStatus.NOT_FOUND);
@@ -60,7 +69,15 @@ public class UserController {
         existingUser.setFullName(updatedUser.getFullName());
         existingUser.setPhoneNo(updatedUser.getPhoneNo());
 
-        return new ResponseEntity<>(userRepository.save(existingUser),HttpStatus.OK);
+        User savedUser = userRepository.save(existingUser);
+
+        UserResponse response = new UserResponse(
+                savedUser.getId(),
+                savedUser.getFullName(),
+                savedUser.getEmail(),
+                savedUser.getPhoneNo()
+        );
+        return new ResponseEntity<>(response,HttpStatus.OK);
     }
 
 }
