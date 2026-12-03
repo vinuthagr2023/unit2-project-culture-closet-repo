@@ -2,7 +2,9 @@ package com.example.unit2_project_culture_closet.controllers;
 
 import com.example.unit2_project_culture_closet.dto.DonationResponse;
 import com.example.unit2_project_culture_closet.models.Donation;
+import com.example.unit2_project_culture_closet.models.User;
 import com.example.unit2_project_culture_closet.repositories.DonationRepository;
+import com.example.unit2_project_culture_closet.repositories.UserRepository;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -14,21 +16,45 @@ import java.util.List;
 public class DonationController {
 
     private final DonationRepository donationRepository;
+    private final UserRepository userRepository;
 
-    public DonationController(DonationRepository donationRepository) {
+    public DonationController(DonationRepository donationRepository,
+                              UserRepository userRepository) {
         this.donationRepository = donationRepository;
+        this.userRepository = userRepository;
     }
 
     @PostMapping
-    public Donation addDress(@RequestBody Donation donation){
-        return donationRepository.save(donation);
+    public DonationResponse addDress(@RequestBody Donation donation){
+
+        if(donation.getDonor()== null){
+            throw new RuntimeException("Donor information is required");
+
+        }
+        Long donorId = donation.getDonor().getId();
+
+        User donor = userRepository.findById(donorId).orElse(null);
+
+        if (donor == null) {
+            throw new RuntimeException("Donor ID does not exist");
+        }
+
+        donation.setDonor(donor);
+        Donation savedDonation = donationRepository.save(donation);
+
+        // Return only safe donation fields
+        return new DonationResponse(savedDonation);
+
     }
 
 
     @GetMapping
-    public ResponseEntity<List<Donation>> getAllDresses() {
+    public ResponseEntity<List<DonationResponse>> getAllDresses() {
         List<Donation> donations = donationRepository.findAll();
-        return new ResponseEntity<>(donations, HttpStatus.OK);
+        List<DonationResponse> response = donations.stream()
+                .map(DonationResponse::new)
+                .toList();
+        return new ResponseEntity<>(response, HttpStatus.OK);
     }
 
     @GetMapping("/{id}")
@@ -46,12 +72,14 @@ public class DonationController {
     }
 
     @PutMapping("/{id}")
-    public Donation updateDress(@PathVariable Long id,@RequestBody Donation updatedDonation){
+    public ResponseEntity<DonationResponse> updateDress(
+            @PathVariable Long id,
+            @RequestBody Donation updatedDonation) {
 
         Donation existingDonation = donationRepository.findById(id).orElse(null);
 
         if (existingDonation == null) {
-            return null;
+            return new ResponseEntity<>(HttpStatus.NOT_FOUND);
         }
 
         existingDonation.setItemName(updatedDonation.getItemName());
@@ -61,7 +89,12 @@ public class DonationController {
         existingDonation.setCondition(updatedDonation.getCondition());
         existingDonation.setImageUrl(updatedDonation.getImageUrl());
         existingDonation.setAvailable(updatedDonation.getAvailable());
-        return donationRepository.save(existingDonation)  ;
+
+        Donation savedDonation = donationRepository.save(existingDonation);
+
+        DonationResponse response = new DonationResponse(savedDonation);
+
+        return new ResponseEntity<>(response, HttpStatus.OK);
     }
 
     @DeleteMapping("/{id}")
