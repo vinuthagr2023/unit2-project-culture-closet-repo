@@ -13,13 +13,14 @@ public class DonationRequestResponse {
     private LocalDateTime requestDate;
     private LocalDateTime updatedTime;
     private LocalDate pickupDate;
-    private String notes;
+    private String requesterNotes;
+    private String pickupDetails;
 
     public DonationRequestResponse(Long id, Long donationId, String itemName,
                                    Long requesterId, String requesterName,
                                    String status, LocalDateTime requestDate,
                                    LocalDateTime updatedTime, LocalDate pickupDate,
-                                   String notes) {
+                                   String requesterNotes, String pickupDetails) {
         this.id = id;
         this.donationId = donationId;
         this.itemName = itemName;
@@ -29,14 +30,23 @@ public class DonationRequestResponse {
         this.requestDate = requestDate;
         this.updatedTime = updatedTime;
         this.pickupDate = pickupDate;
-        this.notes = notes;
+        this.requesterNotes = requesterNotes;
+        this.pickupDetails = pickupDetails;
     }
 
     public Long getId() {
         return id;
     }
 
-    public Long getDonationId() {
+    public String getPickupDetails() {
+        return pickupDetails;
+    }
+
+    public String getRequesterNotes() {
+        return requesterNotes;
+    }
+
+     public Long getDonationId() {
         return donationId;
     }
 
@@ -68,7 +78,5 @@ public class DonationRequestResponse {
         return pickupDate;
     }
 
-    public String getNotes() {
-        return notes;
-    }
+
 }

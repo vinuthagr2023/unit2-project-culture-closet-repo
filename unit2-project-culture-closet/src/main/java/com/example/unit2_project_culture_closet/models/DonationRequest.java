@@ -25,9 +25,26 @@ public class DonationRequest {
     private LocalDateTime requestDate;
     private LocalDateTime updatedTime;
     private LocalDate pickupDate;
-    private String notes;
+    private String requesterNotes;
+    private String pickupDetails;
 
     public DonationRequest() {
+    }
+
+    public String getRequesterNotes() {
+        return requesterNotes;
+    }
+
+    public void setRequesterNotes(String requesterNotes) {
+        this.requesterNotes = requesterNotes;
+    }
+
+    public String getPickupDetails() {
+        return pickupDetails;
+    }
+
+    public void setPickupDetails(String pickupDetails) {
+        this.pickupDetails = pickupDetails;
     }
 
     public Long getId() {
