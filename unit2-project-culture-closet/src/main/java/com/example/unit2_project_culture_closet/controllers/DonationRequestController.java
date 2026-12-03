@@ -102,7 +102,13 @@ public class DonationRequestController {
     public ResponseEntity<DonationRequestResponse> updateRequestStatus(
             @PathVariable Long id,  @RequestBody StatusInput input){
 
-
+        // Finding request by id
+        DonationRequest request = donationRequestRepository.findById(id)
+                .orElse(null);
+        // checking the request exist
+        if (request == null) {
+            throw new RuntimeException("Request not found");
+        }
     }
 
 
