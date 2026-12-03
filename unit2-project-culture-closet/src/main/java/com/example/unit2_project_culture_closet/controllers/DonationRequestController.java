@@ -14,6 +14,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.time.LocalDateTime;
+import java.util.List;
 
 @RestController
 @RequestMapping("/requests")
@@ -98,7 +99,8 @@ public class DonationRequestController {
     );
     return response;
 }
-    @PutMapping("/{id}/status")
+
+@PutMapping("/{id}/status")
     public ResponseEntity<DonationRequestResponse> updateRequestStatus(
             @PathVariable Long id,  @RequestBody StatusInput input){
 
@@ -140,6 +142,7 @@ public class DonationRequestController {
         }
 
         request.setUpdatedTime(LocalDateTime.now());
+
         //Save the request
         DonationRequest savedRequest = donationRequestRepository.save(request);
         donationRepository.save(savedRequest.getDonation());
@@ -161,5 +164,30 @@ public class DonationRequestController {
         return new ResponseEntity<>(response, HttpStatus.OK);
     }
 
+    @GetMapping
+    public ResponseEntity<List<DonationRequestResponse>> getAllRequests() {
+
+        // Get all donation requests from the database
+        List<DonationRequest> requests = donationRequestRepository.findAll();
+
+        // Convert each request into a response DTO
+        List<DonationRequestResponse> response = requests.stream()
+                .map(request -> new DonationRequestResponse(
+                        request.getId(),
+                        request.getDonation().getId(),
+                        request.getDonation().getItemName(),
+                        request.getRequester().getId(),
+                        request.getRequester().getFullName(),
+                        request.getStatus(),
+                        request.getRequestDate(),
+                        request.getUpdatedTime(),
+                        request.getPickupDate(),
+                        request.getRequesterNotes(),
+                        request.getPickupDetails()
+                ))
+                .toList();
+
+        return new ResponseEntity<>(response, HttpStatus.OK);
+    }
 
 }
