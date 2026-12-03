@@ -52,8 +52,7 @@ public class DonationController {
     public ResponseEntity<List<DonationResponse>> getAllDresses() {
         List<Donation> donations = donationRepository.findAll();
         List<DonationResponse> response = donations.stream()
-                .map(DonationResponse::new)
-                .toList();
+                .map(DonationResponse::new).toList();
         return new ResponseEntity<>(response, HttpStatus.OK);
     }
 
