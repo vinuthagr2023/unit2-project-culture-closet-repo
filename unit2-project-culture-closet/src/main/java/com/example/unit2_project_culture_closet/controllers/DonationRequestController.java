@@ -2,16 +2,16 @@ package com.example.unit2_project_culture_closet.controllers;
 
 import com.example.unit2_project_culture_closet.dto.DonationRequestInput;
 import com.example.unit2_project_culture_closet.dto.DonationRequestResponse;
+import com.example.unit2_project_culture_closet.dto.StatusInput;
 import com.example.unit2_project_culture_closet.models.Donation;
 import com.example.unit2_project_culture_closet.models.DonationRequest;
 import com.example.unit2_project_culture_closet.models.User;
 import com.example.unit2_project_culture_closet.repositories.DonationRepository;
 import com.example.unit2_project_culture_closet.repositories.DonationRequestRepository;
 import com.example.unit2_project_culture_closet.repositories.UserRepository;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
 
 import java.time.LocalDateTime;
 
@@ -96,9 +96,9 @@ public class DonationRequestController {
             savedRequest.getRequesterNotes(),
             savedRequest.getPickupDetails()
     );
-
     return response;
-
 }
+
+
 
 }
