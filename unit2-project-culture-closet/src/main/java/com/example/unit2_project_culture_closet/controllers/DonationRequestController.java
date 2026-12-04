@@ -219,4 +219,34 @@ public class DonationRequestController {
         return new ResponseEntity<>(response, HttpStatus.OK);
     }
 
+    @GetMapping("/requester/{requesterId}")
+    public ResponseEntity<List<DonationRequestResponse>> getRequestsByRequester(
+            @PathVariable Long requesterId) {
+
+        // Find requests made by this requester
+        List<DonationRequest> requests = donationRequestRepository.findAll()
+                .stream()
+                .filter(request ->
+                        request.getRequester().getId().equals(requesterId))
+                .toList();
+
+        // Convert entities into response DTOs
+        List<DonationRequestResponse> response = requests.stream()
+                .map(request -> new DonationRequestResponse(
+                        request.getId(),
+                        request.getDonation().getId(),
+                        request.getDonation().getItemName(),
+                        request.getRequester().getId(),
+                        request.getRequester().getFullName(),
+                        request.getStatus(),
+                        request.getRequestDate(),
+                        request.getUpdatedTime(),
+                        request.getPickupDate(),
+                        request.getRequesterNotes(),
+                        request.getPickupDetails()
+                ))
+                .toList();
+
+        return new ResponseEntity<>(response, HttpStatus.OK);
+    }
 }
