@@ -1,0 +1,285 @@
+package com.example.unit2_project_culture_closet.controllers;
+
+import com.example.unit2_project_culture_closet.dto.DonationRequestInput;
+import com.example.unit2_project_culture_closet.dto.DonationRequestResponse;
+import com.example.unit2_project_culture_closet.dto.StatusInput;
+import com.example.unit2_project_culture_closet.models.Donation;
+import com.example.unit2_project_culture_closet.models.DonationRequest;
+import com.example.unit2_project_culture_closet.models.User;
+import com.example.unit2_project_culture_closet.repositories.DonationRepository;
+import com.example.unit2_project_culture_closet.repositories.DonationRequestRepository;
+import com.example.unit2_project_culture_closet.repositories.UserRepository;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+
+import java.time.LocalDateTime;
+import java.util.List;
+
+@RestController
+@RequestMapping("/requests")
+public class DonationRequestController {
+
+    private final DonationRequestRepository donationRequestRepository;
+    private final DonationRepository donationRepository;
+    private final UserRepository userRepository;
+
+    public DonationRequestController(
+            DonationRequestRepository donationRequestRepository,
+            DonationRepository donationRepository,
+            UserRepository userRepository) {
+
+        this.donationRequestRepository = donationRequestRepository;
+        this.donationRepository = donationRepository;
+        this.userRepository = userRepository;
+    }
+
+@PostMapping
+    public DonationRequestResponse sendRequest(@RequestBody DonationRequestInput input){
+
+        //Check the IDs
+        Long donationId = input.getDonationId();
+        Long requesterId = input.getRequesterId();
+
+    //Find the donation and requester
+    Donation donation = donationRepository.findById(donationId)
+            .orElse(null);
+
+    User requester = userRepository.findById(requesterId)
+            .orElse(null);
+
+    //Check whether the records exist
+    if (donation == null) {
+        throw new RuntimeException("Donation not found");
+    }
+
+    if (requester == null) {
+        throw new RuntimeException("Requester not found");
+    }
+    //Check whether the requester is the donor
+    if (donation.getDonor().getId().equals(requester.getId())) {
+        throw new RuntimeException("You cannot request your own donation");
+    }
+
+    //Check donation availability
+    if (!Boolean.TRUE.equals(donation.getAvailable())) {
+        throw new RuntimeException("This donation is not available");
+    }
+
+    //Create the DonationRequest entity
+    DonationRequest newRequest = new DonationRequest();
+
+    newRequest.setDonation(donation);
+    newRequest.setRequester(requester);
+    newRequest.setStatus("PENDING");
+    newRequest.setRequestDate(LocalDateTime.now());
+    newRequest.setUpdatedTime(LocalDateTime.now());
+    newRequest.setRequesterNotes(input.getRequesterNotes());
+
+    //Save the request
+    DonationRequest savedRequest = donationRequestRepository.save(newRequest);
+
+    //Mark the donation as unavailable
+    donation.setAvailable(false);
+    donationRepository.save(donation);
+
+    //Create the response DTO
+    DonationRequestResponse response = new DonationRequestResponse(
+            savedRequest.getId(),
+            donation.getId(),
+            donation.getItemName(),
+            requester.getId(),
+            requester.getFullName(),
+            savedRequest.getStatus(),
+            savedRequest.getRequestDate(),
+            savedRequest.getUpdatedTime(),
+            savedRequest.getPickupDate(),
+            savedRequest.getRequesterNotes(),
+            savedRequest.getPickupDetails()
+    );
+    return response;
+}
+
+@PutMapping("/{id}/status")
+    public ResponseEntity<DonationRequestResponse> updateRequestStatus(
+            @PathVariable Long id,  @RequestBody StatusInput input){
+
+        // Finding request by id
+        DonationRequest request = donationRequestRepository.findById(id)
+                .orElse(null);
+        // checking the request exist
+        if (request == null) {
+            throw new RuntimeException("Request not found");
+        }
+
+        // getting donor
+        User donor = request.getDonation().getDonor();
+
+        Long userId = input.getUserId();
+        String status = input.getStatus();
+        //logged-in user's ID matches the donor ID
+        if (!donor.getId().equals(userId)) {
+            throw new RuntimeException("You are not authorized to update this request");
+        }
+
+        if (!"PENDING".equals(request.getStatus())) {
+            throw new RuntimeException("Only pending requests can be updated");
+        }
+
+        if(!"ACCEPTED".equals(status) && !"REJECTED".equals(status)) {
+            throw new RuntimeException("Invalid status");
+        }
+        // Updating the status and donation availability
+        if(status.equals("ACCEPTED")){
+            request.setStatus("ACCEPTED");
+            request.getDonation().setAvailable(false);
+            request.setPickupDate(input.getPickupDate());
+            request.setPickupDetails(input.getPickupDetails());
+
+        }else {
+            request.setStatus("REJECTED");
+            request.getDonation().setAvailable(true);
+        }
+
+        request.setUpdatedTime(LocalDateTime.now());
+
+        //Save the request
+        DonationRequest savedRequest = donationRequestRepository.save(request);
+        donationRepository.save(savedRequest.getDonation());
+
+        DonationRequestResponse response = new DonationRequestResponse(
+                savedRequest.getId(),
+                savedRequest.getDonation().getId(),
+                savedRequest.getDonation().getItemName(),
+                savedRequest.getRequester().getId(),
+                savedRequest.getRequester().getFullName(),
+                savedRequest.getStatus(),
+                savedRequest.getRequestDate(),
+                savedRequest.getUpdatedTime(),
+                savedRequest.getPickupDate(),
+                savedRequest.getRequesterNotes(),
+                savedRequest.getPickupDetails()
+        );
+
+        return new ResponseEntity<>(response, HttpStatus.OK);
+    }
+
+    @GetMapping
+    public ResponseEntity<List<DonationRequestResponse>> getAllRequests() {
+
+        // Get all donation requests from the database
+        List<DonationRequest> requests = donationRequestRepository.findAll();
+
+        // Convert each request into a response DTO
+        List<DonationRequestResponse> response = requests.stream()
+                .map(request -> new DonationRequestResponse(
+                        request.getId(),
+                        request.getDonation().getId(),
+                        request.getDonation().getItemName(),
+                        request.getRequester().getId(),
+                        request.getRequester().getFullName(),
+                        request.getStatus(),
+                        request.getRequestDate(),
+                        request.getUpdatedTime(),
+                        request.getPickupDate(),
+                        request.getRequesterNotes(),
+                        request.getPickupDetails()
+                ))
+                .toList();
+
+        return new ResponseEntity<>(response, HttpStatus.OK);
+    }
+
+    @GetMapping("/{id}")
+    public ResponseEntity<DonationRequestResponse> getRequestById(
+            @PathVariable Long id) {
+
+        DonationRequest request = donationRequestRepository
+                .findById(id)
+                .orElse(null);
+
+        if (request == null) {
+            return new ResponseEntity<>(HttpStatus.NOT_FOUND);
+        }
+
+        DonationRequestResponse response = new DonationRequestResponse(
+                request.getId(),
+                request.getDonation().getId(),
+                request.getDonation().getItemName(),
+                request.getRequester().getId(),
+                request.getRequester().getFullName(),
+                request.getStatus(),
+                request.getRequestDate(),
+                request.getUpdatedTime(),
+                request.getPickupDate(),
+                request.getRequesterNotes(),
+                request.getPickupDetails()
+        );
+
+        return new ResponseEntity<>(response, HttpStatus.OK);
+    }
+
+    @GetMapping("/requester/{requesterId}")
+    public ResponseEntity<List<DonationRequestResponse>> getRequestsByRequester(
+            @PathVariable Long requesterId) {
+
+        // Find requests made by this requester
+        List<DonationRequest> requests = donationRequestRepository.findAll()
+                .stream()
+                .filter(request ->
+                        request.getRequester().getId().equals(requesterId))
+                .toList();
+
+        // Convert entities into response DTOs
+        List<DonationRequestResponse> response = requests.stream()
+                .map(request -> new DonationRequestResponse(
+                        request.getId(),
+                        request.getDonation().getId(),
+                        request.getDonation().getItemName(),
+                        request.getRequester().getId(),
+                        request.getRequester().getFullName(),
+                        request.getStatus(),
+                        request.getRequestDate(),
+                        request.getUpdatedTime(),
+                        request.getPickupDate(),
+                        request.getRequesterNotes(),
+                        request.getPickupDetails()
+                ))
+                .toList();
+
+        return new ResponseEntity<>(response, HttpStatus.OK);
+    }
+
+    @GetMapping("/donor/{donorId}")
+    public ResponseEntity<List<DonationRequestResponse>> getRequestsByDonor(
+            @PathVariable Long donorId) {
+
+        // Get all donation requests
+        List<DonationRequest> requests = donationRequestRepository.findAll();
+
+        // Filter requests belonging to this donor
+        List<DonationRequest> donorRequests = requests.stream()
+                .filter(request ->
+                        request.getDonation().getDonor().getId().equals(donorId))
+                .toList();
+
+        // Convert requests into response DTOs
+        List<DonationRequestResponse> response = donorRequests.stream()
+                .map(request -> new DonationRequestResponse(
+                        request.getId(),
+                        request.getDonation().getId(),
+                        request.getDonation().getItemName(),
+                        request.getRequester().getId(),
+                        request.getRequester().getFullName(),
+                        request.getStatus(),
+                        request.getRequestDate(),
+                        request.getUpdatedTime(),
+                        request.getPickupDate(),
+                        request.getRequesterNotes(),
+                        request.getPickupDetails()
+                ))
+                .toList();
+
+        return new ResponseEntity<>(response, HttpStatus.OK);
+    }
+}
