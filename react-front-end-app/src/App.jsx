@@ -99,7 +99,7 @@ const handleLogin = (userData) => {
             element={isLoggedIn ? (
               <Navigate to="/" replace />
             ) : (
-              <RegistrationPage />
+             <RegistrationPage onRegister={handleLogin} />
             )}
           />
           <Route path='/recent-dresses' element={<RecentDresses dresses={dressList} />} />

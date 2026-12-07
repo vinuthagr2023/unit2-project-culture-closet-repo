@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useNavigate, Link } from "react-router-dom";
 import "./RegistrationPage.css";
 
-function RegistrationPage() {
+function RegistrationPage({onRegister}) {
     const [formData, setFormData] = useState({
         fullName: "",
         email: "",
@@ -84,9 +84,10 @@ function RegistrationPage() {
                 return;
             }
 
+            onRegister(responseData);
             alert("Registration successful! Welcome to Cultural Closet!");
 
-            navigate("/login");
+            navigate("/");
 
         } catch (error) {
             console.error("Registration error:", error);

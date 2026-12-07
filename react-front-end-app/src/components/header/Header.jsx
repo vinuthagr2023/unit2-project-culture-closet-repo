@@ -3,7 +3,7 @@ import "./Header.css";
 
 function Header({ user, onLogout }) {
     const isLoggedIn = Boolean(user);
-   const displayName = user?.name || user?.email || user;
+  const displayName = user?.fullName || user?.email || user;
     return (
         <header className="main-header">
             <div className="header-brand">
