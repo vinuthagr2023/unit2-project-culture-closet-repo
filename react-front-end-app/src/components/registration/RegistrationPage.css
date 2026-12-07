@@ -1,0 +1,98 @@
+
+.registration-container {
+  max-width: 420px;
+  margin: 60px auto;
+  padding: 36px 32px;
+  background-color: #ffffff;
+  border-radius: 12px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+  border-top: 5px solid #2e7d32;
+  box-sizing: border-box;
+}
+
+.registration-container h2 {
+  color: #2e7d32;
+  font-size: 30px;
+  margin-top: 0;
+  margin-bottom: 24px;
+  text-align: center;
+  font-weight: 700;
+}
+
+.registration-container form {
+  display: flex;
+  flex-direction: column;
+}
+
+.registration-container label {
+  display: block;
+  font-weight: 600;
+  color: #470fc9;
+  margin-bottom: 10px;
+  font-size: 20px;
+}
+
+.registration-container input[type="text"],
+.registration-container input[type="email"],
+.registration-container input[type="tel"],
+.registration-container input[type="password"] {
+  display: block;
+  width: 100%;
+  padding: 12px 14px;
+  margin-top: 6px;
+  border: 1px solid #cccccc;
+  border-radius: 6px;
+  font-size: 1rem;
+  box-sizing: border-box;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.registration-container input:focus {
+  outline: none;
+  border-color: #2e7d32;
+  box-shadow: 0 0 0 3px rgba(46, 125, 50, 0.15);
+}
+
+.register-button {
+  display: block;
+  width: 100%;
+  padding: 12px 0;
+  margin-top: 12px;
+  background-color: rgb(101, 199, 223);
+  color: white;
+  font-size: 1.1rem;
+  font-weight: 700;
+  text-align: center;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  box-sizing: border-box;
+  transition: background-color 0.2s ease, transform 0.1s ease;
+}
+
+.register-button:hover {
+  background-color: #8dea92;
+  transform: translateY(-1px);
+}
+
+.registration-container p {
+  text-align: center;
+  margin-top: 18px;
+}
+
+.registration-container a {
+  color: #2e7d32;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.registration-container a:hover {
+  text-decoration: underline;
+}
+
+@media (max-width: 480px) {
+  .registration-container {
+    margin: 30px 16px;
+    padding: 24px 20px;
+  }
+}

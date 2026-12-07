@@ -1,0 +1,151 @@
+
+.header-brand {
+  display: flex;
+  flex-direction: column;
+  align-items: center; 
+  justify-content: center;
+  width: 100%;
+  box-sizing: border-box;
+  background-color: rgba(114, 237, 118, 0.911);
+ border: 4px solid rgb(231, 97, 13);
+  border-radius: 0; 
+ padding: 4px 20px;
+  margin: 0;
+}
+
+
+.header-brand .title {
+  text-align: center; 
+  background-color: transparent; 
+  border: none;                  
+  padding: 0;
+  margin: 0;
+  color: rgb(198, 69, 10);
+  font-size: 40px;
+}
+
+
+.header-brand .logo {
+  font-size: 20px;
+  font-weight: 600;
+  color: #3f0ee1; 
+  margin: 2px 0 0 0;
+  letter-spacing: 1px;
+  text-decoration: underline;
+  text-align: center;
+}
+
+.nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between; 
+  gap: 15px;
+  width: 100%;          
+  margin-top: 10px; 
+  margin-bottom: 15px;
+  flex-wrap: wrap;
+ }
+
+.nav-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.nav-right {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  margin-left: auto; 
+}
+
+.nav a {
+  text-decoration: none;
+  color: rgb(118, 7, 126);
+  font-weight: 600;
+  font-size: 20px;
+  padding: 6px 12px;
+  border-radius: 4px;
+  width: fit-content;
+}
+
+.nav a:hover {
+  color:white;
+  background-color: green;
+
+}
+
+.user-session {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  background-color: #f8f9fa;
+  padding: 6px 16px;
+  border-radius: 20px;
+  border: 1px solid #e0e0e0;
+  margin-left: auto;
+}
+
+.user-session span {
+  font-size: 25px;
+  color: blue;
+  font-weight: bold;
+
+}
+
+.user-session strong {
+  color: #ff0015;
+  font-size: 20px;
+  font-weight: bold;
+}
+
+.user-session button {
+  background-color: #dc3545;
+  color: #ffffff;
+  border: none;
+  padding: 6px 14px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  border-radius: 16px;
+  cursor: pointer;
+  transition: background-color 0.2s ease, transform 0.1s ease;
+}
+
+.user-session button:hover {
+  background-color: #c82333;
+  transform: translateY(-1px);
+}
+
+.user-register {
+    margin-left: 15px;
+    text-decoration: none;
+    color: white;
+    font-weight: 600;
+}
+
+.user-register:hover {
+    text-decoration: underline;
+}
+
+/* Mobile Responsiveness */
+@media (max-width: 768px) {
+  .main-header {
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    padding: 16px;
+  }
+
+  .nav {
+    justify-content: center;
+    gap: 8px;
+  }
+
+  .user-session {
+    flex-direction: column;
+    gap: 8px;
+    width: 100%;
+    justify-content: center;
+  }
+}
