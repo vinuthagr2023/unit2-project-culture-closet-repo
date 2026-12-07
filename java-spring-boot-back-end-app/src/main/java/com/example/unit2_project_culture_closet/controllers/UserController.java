@@ -1,6 +1,7 @@
 package com.example.unit2_project_culture_closet.controllers;
 
 
+import com.example.unit2_project_culture_closet.dto.LoginInput;
 import com.example.unit2_project_culture_closet.dto.UserResponse;
 import com.example.unit2_project_culture_closet.models.User;
 import com.example.unit2_project_culture_closet.repositories.UserRepository;
@@ -44,7 +45,38 @@ public class UserController {
                 savedUser.getPhoneNo()
         );
     }
+    @PostMapping("/login")
+    public ResponseEntity<?> login(@RequestBody LoginInput input) {
 
+        // Find user by email
+        User user = userRepository.findByEmail(input.getEmail())
+                .orElse(null);
+
+        // Check whether user exists
+        if (user == null) {
+            return ResponseEntity.status(401)
+                    .body("Invalid email or password");
+        }
+
+        // Compare entered password with stored BCrypt password
+        if (!passwordEncoder.matches(
+                input.getPassword(),
+                user.getPassword())) {
+
+            return ResponseEntity.status(401)
+                    .body("Invalid email or password");
+        }
+
+        // Return user details without password
+        return ResponseEntity.ok(
+                new UserResponse(
+                        user.getId(),
+                        user.getFullName(),
+                        user.getEmail(),
+                        user.getPhoneNo()
+                )
+        );
+    }
     @GetMapping("/{id}")
     public ResponseEntity<UserResponse> getUserProfile(@PathVariable Long id){
         User user = userRepository.findById(id).orElse(null);
