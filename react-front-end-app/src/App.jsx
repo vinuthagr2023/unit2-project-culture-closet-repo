@@ -21,24 +21,28 @@ function App() {
   const [user, setUser] = useState(null); // tracks logged in username
   const [requestedDresses, setRequestedDresses] = useState([]);
 
+
   const navigate = useNavigate();
   const location = useLocation();
-  //handle on refresh , navigate to homepage
-  useEffect(() => {
-    if (!user && location.pathname !== "/") {
-      navigate("/");
-    }
-  }, []);
 
   const handleLogin = (userData) => {
-    setUser(userData);
-  };
+    const existingUser = registeredUsers.find(
+        (registeredUser) =>
+            registeredUser.email === userData.email &&
+            registeredUser.password === userData.password
+    );
+
+    if (!existingUser) {
+        alert("You are not registered. Please sign up first.");
+        return false;
+    }
+
+    setUser(existingUser);
+    return true;
+};
 
   const isLoggedIn = Boolean(user);
 
-  const handleRegister = (userData) => {
-    setUser(userData);
-  };
 
   const handleLogout = () => {
     setUser(null);
@@ -109,7 +113,7 @@ function App() {
             element={isLoggedIn ? (
               <Navigate to="/" replace />
             ) : (
-              <RegistrationPage onRegister={handleRegister} />
+              <RegistrationPage />
             )}
           />
           <Route path='/recent-dresses' element={<RecentDresses dresses={dressList} />} />

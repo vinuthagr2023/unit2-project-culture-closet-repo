@@ -2,13 +2,16 @@ import { useState } from "react";
 import { useNavigate, Link } from "react-router-dom";
 import "./RegistrationPage.css";
 
-function RegistrationPage({ onRegister }) {
+function RegistrationPage() {
     const [formData, setFormData] = useState({
         fullName: "",
         email: "",
         phoneNo: "",
         password: "",
     });
+
+    
+    const navigate = useNavigate();
 
     const handleChange = (e) => {
         const { name, value } = e.target;
@@ -19,9 +22,7 @@ function RegistrationPage({ onRegister }) {
         }));
     };
 
-    const navigate = useNavigate();
-
-    const handleRegister = (e) => {
+    const handleRegister = async (e) => {
         e.preventDefault();
 
         const fullName = formData.fullName.trim();
@@ -46,20 +47,53 @@ function RegistrationPage({ onRegister }) {
             return;
         }
         const userData = {
-            name: fullName,
-            email: email,
-            phoneNo: phoneNo,
-            password: password,
+            fullName,
+            email,
+            phoneNo,
+            password,
         };
 
-        if (typeof onRegister === "function") {
-            onRegister(userData);
+      try {
+        console.log("Register button clicked. Sending data:", userData);
+            const response = await fetch("http://localhost:8080/users", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                },
+                body: JSON.stringify(userData),
+            });
+
+            console.log("Backend response status:", response.status);
+            const responseText = await response.text();
+
+            let responseData = {};
+            try {
+                responseData = responseText
+                    ? JSON.parse(responseText)
+                    : {};
+            } catch {
+                responseData = { message: responseText };
+            }
+
+            if (!response.ok) {
+                alert(
+                    responseData.message ||
+                    responseData.error ||
+                    "Registration failed. Please try again."
+                );
+                return;
+            }
+
+            alert("Registration successful! Welcome to Cultural Closet!");
+
+            navigate("/login");
+
+        } catch (error) {
+            console.error("Registration error:", error);
+            alert("Unable to connect to the server. Please make sure the backend is running.");
         }
-
-        alert("Registration successful! Welcome to Cultural Closet!");
-
-        navigate("/");
     };
+
     return (
         <div className="registration-container">
             <h2>Create Your Account</h2>
@@ -70,7 +104,7 @@ function RegistrationPage({ onRegister }) {
                     <input
                         type="text"
                         name="fullName"
-                        value={formData.fullName}
+                        value={formData.fullName}   
                         onChange={handleChange}
                         placeholder="Enter your full name"
                         required

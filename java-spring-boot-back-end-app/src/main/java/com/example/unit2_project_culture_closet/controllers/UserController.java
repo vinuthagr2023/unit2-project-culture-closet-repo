@@ -25,6 +25,8 @@ public class UserController {
 
     @PostMapping
     public UserResponse addNewUser(@RequestBody User user){
+
+        System.out.println("Registration request received: " + user.getEmail());
         if (userRepository.existsByEmail(user.getEmail())) {
             throw new RuntimeException("Email already registered!");
         }
@@ -32,6 +34,8 @@ public class UserController {
         user.setPassword(passwordEncoder.encode(user.getPassword()));
     // saves the user, including the BCrypt-hashed password, in MySQL
         User savedUser = userRepository.save(user);
+
+        System.out.println("User saved successfully! ID: " + savedUser.getId());
     // Return only safe fields
         return new UserResponse(
                 savedUser.getId(),
