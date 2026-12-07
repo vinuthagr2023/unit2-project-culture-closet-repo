@@ -1,6 +1,5 @@
 import { useState } from 'react'
-import { useEffect } from "react";
-import { Routes, Route, Link, Navigate, useNavigate, useLocation } from 'react-router-dom'
+import { Routes, Route, Navigate, useNavigate, useLocation } from 'react-router-dom'
 import './App.css'
 import LandingPage from './components/landingpage/LandingPage'
 import LoginPage from './components/login/LoginPage'
@@ -23,22 +22,9 @@ function App() {
 
 
   const navigate = useNavigate();
-  const location = useLocation();
-
-  const handleLogin = (userData) => {
-    const existingUser = registeredUsers.find(
-        (registeredUser) =>
-            registeredUser.email === userData.email &&
-            registeredUser.password === userData.password
-    );
-
-    if (!existingUser) {
-        alert("You are not registered. Please sign up first.");
-        return false;
-    }
-
-    setUser(existingUser);
-    return true;
+ 
+const handleLogin = (userData) => {
+    setUser(userData);
 };
 
   const isLoggedIn = Boolean(user);
@@ -53,7 +39,7 @@ function App() {
   const handleAddDress = (newDress) => {
     const dressWithDonor = {
       ...newDress,
-      donor: user?.username || user?.name, // <-- Ensures the current user owns it!
+      donor: user?.fullName, // <-- Ensures the current user owns it!
       isRequested: false
     };
 
@@ -65,7 +51,7 @@ function App() {
     setDressList((prevDresses) =>
       prevDresses.map((dress) =>
         dress.id === dressId
-          ? { ...dress, isRequested: true, status: "Pending Pickup", requestedBy: currentUser?.name }
+          ? { ...dress, isRequested: true, status: "Pending Pickup", requestedBy: currentUser?.fullName}
           : dress
       )
     );
@@ -74,7 +60,7 @@ function App() {
     if (targetDress) {
       setRequestedDresses((prevRequests) => {
         if (prevRequests.some((item) => item.id === dressId)) return prevRequests;
-        return [...prevRequests, { ...targetDress, status: "Pending Pickup", requestedBy: currentUser?.name }];
+        return [...prevRequests, { ...targetDress, status: "Pending Pickup", requestedBy: currentUser?.fullName }];
       });
     }
   };

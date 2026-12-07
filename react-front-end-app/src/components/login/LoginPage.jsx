@@ -1,9 +1,8 @@
 import { useState } from "react";
-import { Link,useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import "./LoginPage.css";
 
 function LoginPage({ onLogin }) {
-    // const [usernameInput,setUsernameInput] = useState("");
     const [formData, setFormData] = useState({
         email: "",
         password: "",
@@ -18,7 +17,7 @@ function LoginPage({ onLogin }) {
         }));
     };
 
-    const handleLoginClick = (e) => {
+    const handleLoginClick = async (e) => {
         e.preventDefault();
         const email = formData.email.trim();
         const password = formData.password.trim();
@@ -29,21 +28,46 @@ function LoginPage({ onLogin }) {
             return;
         }
 
-           // Username Validation: Check if empty or too short
-        if (password.length < 6) {
+        if (!password || password.length < 6) {
             alert("Please enter a valid password (at least 6 characters long).");
             return;
         }
+        try {
+            const response = await fetch("http://localhost:8080/users/login",
+                {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json",
+                    },
+                    body: JSON.stringify({ email, password }),
+                });
 
-        if (!password || !email) {
-            alert("Please fill out both Email and password !");
-            return;
+            const responseText = await response.text();
+
+            let responseData = {};
+
+            try {
+                responseData = responseText ? JSON.parse(responseText) : {};
+            } catch {
+                responseData = { message: responseText };
+            }
+
+            if (!response.ok) {
+                alert(responseData.message || "Invalid email or password.");
+                return;
+            }
+
+            // Send the logged-in user details to App.jsx
+            if (typeof onLogin === "function") {
+                onLogin(responseData);
+            }
+
+            alert("Login successful! Welcome back.");
+            navigate("/");
+        } catch (error) {
+            console.error("Login error:", error);
+            alert("Unable to connect to the server. Please make sure the backend is running.");
         }
-        // Pass validated name to parent state
-        if (typeof onLogin === "function") {
-            onLogin({ email, password });
-        }
-        navigate("/");
     };
 
 
