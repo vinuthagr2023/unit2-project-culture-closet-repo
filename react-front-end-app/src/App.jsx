@@ -56,12 +56,12 @@ function App() {
   };
 
   const isLoggedIn = Boolean(user);
-console.log("Current logged-in user:", user);
+  console.log("Current logged-in user:", user);
 
   const handleLogout = () => {
     setUser(null);
     setRequestedDresses([]);
-     navigate("/");
+    navigate("/");
   };
   const handleAddDress = (newDress) => {
     const dressWithDonor = {
@@ -94,27 +94,27 @@ console.log("Current logged-in user:", user);
 
   const handleDeleteDress = async (idToDelete) => {
     try {
-        const response = await fetch(
-            `http://localhost:8080/donations/${idToDelete}`,
-            {
-                method: "DELETE"
-            }
-        );
-
-        if (!response.ok) {
-            throw new Error("Failed to delete donation");
+      const response = await fetch(
+        `http://localhost:8080/donations/${idToDelete}`,
+        {
+          method: "DELETE"
         }
+      );
 
-        // Update React state after successful backend deletion
-        setDressList((prevList) =>
-            prevList.filter((dress) => dress.id !== idToDelete)
-        );
+      if (!response.ok) {
+        throw new Error("Failed to delete donation");
+      }
+
+      // Update React state after successful backend deletion
+      setDressList((prevList) =>
+        prevList.filter((dress) => dress.id !== idToDelete)
+      );
 
     } catch (error) {
-        console.error("Error deleting dress:", error);
-        alert("Unable to delete dress. Please try again.");
+      console.error("Error deleting dress:", error);
+      alert("Unable to delete dress. Please try again.");
     }
-};
+  };
 
   const handleUpdateDressStatus = (id, updates) => {
     setDressList((prevList) =>
@@ -150,12 +150,21 @@ console.log("Current logged-in user:", user);
             )}
           />
           <Route path='/recent-dresses' element={<RecentDresses dresses={dressList} />} />
-          <Route path="/add-dress" element={<AddDress
-            onAddDress={handleAddDress}
-            user={user}
-            onDeleteDress={handleDeleteDress}
-            dresses={dressList}
-            onUpdateDress={handleUpdateDressStatus} />} />
+          <Route
+            path="/add-dress"
+            element={isLoggedIn ? (
+              <AddDress
+                onAddDress={handleAddDress}
+                user={user}
+                onDeleteDress={handleDeleteDress}
+                dresses={dressList}
+                onUpdateDress={handleUpdateDressStatus}
+              />
+            ) : (
+              <Navigate to="/" replace />
+            )}
+          />
+
           <Route path="/browse-dresses"
             element={<BrowseDresses dresses={dressList} user={user}
               requestedDresses={requestedDresses}
