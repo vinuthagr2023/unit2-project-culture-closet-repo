@@ -234,6 +234,60 @@ function AddDress({ onAddDress, onDeleteDress, onUpdateDress, user, dresses }) {
         setErrorMessage("");
     };
 
+
+    const handleRejectRequest = async (request, dress) => {
+        try {
+            setSavingDecision(true);
+
+            const response = await fetch(
+                `http://localhost:8080/requests/${request.id}/status`,
+                {
+                    method: "PUT",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify({
+                        userId: user.id,
+                        status: "REJECTED"
+                    })
+                }
+            );
+
+            if (!response.ok) {
+                throw new Error(await response.text());
+            }
+
+            setDonationRequests((prev) =>
+                prev.map((req) =>
+                    req.id === request.id
+                        ? { ...req, status: "REJECTED" }
+                        : req
+                )
+            );
+
+            if (typeof onUpdateDress === "function") {
+                onUpdateDress(dress.id, {
+                    available: true,
+                    isRequested: false,
+                    isClaimed: false,
+                    status: "REJECTED",
+                    requestedBy: null
+                });
+            }
+
+            setSuccessMessage("Request rejected successfully!");
+            setErrorMessage("");
+            setSelectedRequest(null);
+
+        } catch (error) {
+            console.error("Error rejecting request:", error);
+            setErrorMessage(error.message || "Unable to reject request.");
+        } finally {
+            setSavingDecision(false);
+        }
+    };
+
+
     const handleAcceptSubmit = async (e) => {
         e.preventDefault();
 

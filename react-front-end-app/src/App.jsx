@@ -24,21 +24,53 @@ function App() {
   useEffect(() => {
     const fetchDresses = async () => {
       try {
-        const response = await fetch("http://localhost:8080/donations");
+        const donationResponse = await fetch("http://localhost:8080/donations");
 
-        if (!response.ok) {
+        if (!donationResponse.ok) {
           throw new Error("Failed to fetch donations");
         }
 
-        const data = await response.json();
+        const donations = await donationResponse.json();
 
-        const formattedDresses = data.map((dress) => ({
-          ...dress,
-          traditionStyle: dress.cultureTradition,
-          donor: dress.donor?.fullName || "Unknown",
-          donorId: dress.donor?.id,
-          isRequested: !dress.available
-        }));
+        // Fetch donation requests
+        const requestResponse = await fetch("http://localhost:8080/requests");
+
+        if (!requestResponse.ok) {
+          throw new Error("Failed to fetch requests");
+        }
+
+        const requests = await requestResponse.json();
+
+        // Format donations using their actual request status
+        const formattedDresses = donations.map((dress) => {
+          const dressRequests = requests
+            .filter(
+              (request) =>
+                String(request.donationId) === String(dress.id) &&
+                (request.status === "PENDING" ||
+                  request.status === "ACCEPTED")
+            )
+            .sort(
+              (a, b) =>
+                new Date(b.requestDate) - new Date(a.requestDate)
+            );
+
+          // Get the latest request
+          const latestRequest = dressRequests[0];
+
+          return {
+            ...dress,
+            traditionStyle: dress.cultureTradition,
+            donor: dress.donor?.fullName || "Unknown",
+            donorId: dress.donor?.id,
+
+            isRequested: latestRequest?.status === "PENDING",
+            isClaimed: latestRequest?.status === "ACCEPTED",
+
+            status: latestRequest?.status ||
+              (dress.available ? "Available" : "Not Available")
+          };
+        });
 
         setDressList(formattedDresses);
 
@@ -191,7 +223,9 @@ function App() {
   const handleUpdateDressStatus = (id, updates) => {
     setDressList((prevList) =>
       prevList.map((dress) =>
-        dress.id === id ? { ...dress, ...updates } : dress
+        String(dress.id) === String(id)
+          ? { ...dress, ...updates }
+          : dress
       )
     );
   };
@@ -247,12 +281,12 @@ function App() {
             element={<MyRequests requestedDresses={requestedDresses} user={user} dresses={dressList} />}
           />
           <Route
-          path="/my-requests"
-          element={<MyRequests user={user} dresses={dressList} />}
-        />
+            path="/my-requests"
+            element={<MyRequests user={user} dresses={dressList} />}
+          />
         </Routes>
 
-      
+
       </main>
 
       <Footer />
