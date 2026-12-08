@@ -92,7 +92,7 @@ function MyRequests({ user, dresses = [] }) {
                                 )}
 
                                  <h3> {request.itemName || liveDress.itemName || "Unnamed Item"} </h3>
-                                <p><strong>Style:</strong> {" "} {request.status}</p>
+                                <p><strong>Status</strong> {" "} {request.status}</p>
                                 {request.status === "ACCEPTED" && (
                                     <>
                                         <p>

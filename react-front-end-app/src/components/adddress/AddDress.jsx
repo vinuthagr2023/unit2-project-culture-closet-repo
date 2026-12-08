@@ -12,6 +12,12 @@ function AddDress({ onAddDress, onDeleteDress, onUpdateDress, user, dresses }) {
     const [errorMessage, setErrorMessage] = useState("");
     const [deleteMessage, setDeleteMessage] = useState("");
 
+    const [donationRequests, setDonationRequests] = useState([]);
+    const [selectedRequest, setSelectedRequest] = useState(null);
+    const [pickupDate, setPickupDate] = useState("");
+    const [pickupDetails, setPickupDetails] = useState("");
+    const [savingDecision, setSavingDecision] = useState(false);
+
     const currentUsername = user?.fullName;
 
     const useDresses = dresses.filter(
@@ -43,6 +49,31 @@ function AddDress({ onAddDress, onDeleteDress, onUpdateDress, user, dresses }) {
             setShowForm(false);
         }
     }, [user]);
+
+    useEffect(() => {
+        if (!user?.id) {
+            setDonationRequests([]);
+            return;
+        }
+
+        const fetchRequests = async () => {
+            try {
+                const response = await fetch("http://localhost:8080/requests");
+
+                if (!response.ok) {
+                    throw new Error("Unable to fetch donation requests.");
+                }
+
+                const data = await response.json();
+                setDonationRequests(data);
+
+            } catch (error) {
+                console.error("Error fetching requests:", error);
+            }
+        };
+
+        fetchRequests();
+    }, [user?.id]);
 
     const isFormValid = Boolean(
         formData.itemName.trim() &&
@@ -161,7 +192,7 @@ function AddDress({ onAddDress, onDeleteDress, onUpdateDress, user, dresses }) {
                 age: "",
                 size: "",
                 condition: '',
-                 imageFile: null,
+                imageFile: null,
             });
 
             setShowForm(false);
@@ -182,6 +213,89 @@ function AddDress({ onAddDress, onDeleteDress, onUpdateDress, user, dresses }) {
 
         if (typeof onDeleteDress === "function") {
             onDeleteDress(idToDelete);
+        }
+    };
+
+    const handleAcceptClick = (dress) => {
+        const request = donationRequests.find(
+            (req) =>
+                String(req.donationId) === String(dress.id) &&
+                req.status === "PENDING"
+        );
+
+        if (!request) {
+            setErrorMessage("Pending request not found.");
+            return;
+        }
+
+        setSelectedRequest(request);
+        setPickupDate("");
+        setPickupDetails("");
+        setErrorMessage("");
+    };
+
+    const handleAcceptSubmit = async (e) => {
+        e.preventDefault();
+
+        if (!pickupDate || !pickupDetails.trim()) {
+            setErrorMessage("Please enter the pickup date and details.");
+            return;
+        }
+
+        try {
+            setSavingDecision(true);
+
+            const response = await fetch(
+                `http://localhost:8080/requests/${selectedRequest.id}/status`,
+                {
+                    method: "PUT",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify({
+                        userId: user.id,
+                        status: "ACCEPTED",
+                        pickupDate: pickupDate,
+                        pickupDetails: pickupDetails.trim()
+                    })
+                }
+            );
+
+            if (!response.ok) {
+                throw new Error(await response.text());
+            }
+
+            setDonationRequests((prev) =>
+                prev.map((req) =>
+                    req.id === selectedRequest.id
+                        ? {
+                            ...req,
+                            status: "ACCEPTED",
+                            pickupDate,
+                            pickupDetails: pickupDetails.trim()
+                        }
+                        : req
+                )
+            );
+
+            if (typeof onUpdateDress === "function") {
+                onUpdateDress(selectedRequest.donationId, {
+                    available: false,
+                    isRequested: true,
+                    isClaimed: true,
+                    status: "ACCEPTED"
+                });
+            }
+
+            setSelectedRequest(null);
+            setSuccessMessage("Request accepted successfully!");
+            setErrorMessage("");
+
+        } catch (error) {
+            console.error("Error accepting request:", error);
+            setErrorMessage(error.message || "Unable to accept request.");
+        } finally {
+            setSavingDecision(false);
         }
     };
 
@@ -273,83 +387,112 @@ function AddDress({ onAddDress, onDeleteDress, onUpdateDress, user, dresses }) {
             {useDresses.length > 0 && (
                 <div className="added-dresses-section">
                     <h3>Your Added Dresses ({useDresses.length})</h3>
-                    {useDresses.map((dress) => (
-                        <div className="dress-preview-card" key={dress.id}>
-                            {dress.imageUrl && (<img src={dress.imageUrl} alt={dress.itemName} />)}
+                    {useDresses.map((dress) => {
+                        const pendingRequest = donationRequests.find(
+                            (request) =>
+                                String(request.donationId) === String(dress.id) &&
+                                request.status === "PENDING"
+                        );
 
-                            <p><strong>Name:</strong> {dress.itemName}</p>
-                            <p><strong>Style:</strong>{dress.traditionStyle}</p>
-                            <p><strong>Gender:</strong>{dress.gender}</p>
-                            <p><strong>Age:</strong>{dress.age}</p>
-                            <p><strong>Size:</strong>{dress.size}</p>
-                            {dress.status === "Not Available" ? (
-                                <div style={{ color: "#d9534f", fontWeight: "bold", margin: "10px 0" }}>
-                                    ❌ Not Available
-                                </div>
-                            ) : dress.isRequested ? (
-                                <div style={{ margin: "10px 0" }}>
-                                    <div style={{ color: "#d9534f", fontWeight: "bold", marginBottom: "8px" }}>
-                                        🔔 Requested by {dress.requestedBy || "a user"}!
+                        const acceptedRequest = donationRequests.find(
+                            (request) =>
+                                String(request.donationId) === String(dress.id) &&
+                                request.status === "ACCEPTED"
+                        );
+                        return (
+                            <div className="dress-preview-card" key={dress.id}>
+                                {dress.imageUrl && (<img src={dress.imageUrl} alt={dress.itemName} />)}
+
+                                <p><strong>Name:</strong> {dress.itemName}</p>
+                                <p><strong>Style:</strong>{dress.traditionStyle}</p>
+                                <p><strong>Gender:</strong>{dress.gender}</p>
+                                <p><strong>Age:</strong>{dress.age}</p>
+                                <p><strong>Size:</strong>{dress.size}</p>
+                                {pendingRequest ? (
+                                    <div style={{ margin: "10px 0" }}>
+                                        <div style={{ color: "#d9534f", fontWeight: "bold" }}>
+                                            🔔 Requested by {pendingRequest.requesterName || "a user"}!
+                                        </div>
+
+                                        <button
+                                            type="button"
+                                            onClick={() => handleAcceptClick(dress)}
+                                            style={{ backgroundColor: "#28a745", color: "white" }}
+                                        >
+                                            Accept
+                                        </button>
+
+                                        <button
+                                            type="button"
+                                            onClick={() => handleRejectRequest(pendingRequest, dress)}
+                                            style={{ backgroundColor: "#d9534f", color: "white" }}
+                                        >
+                                            Reject
+                                        </button>
                                     </div>
+                                ) : acceptedRequest ? (
+                                    <div style={{ color: "#007bff", fontWeight: "bold" }}>
+                                        🎉 Accepted / Claimed Successfully
+                                    </div>
+                                ) : dress.available ? (
+                                    <div style={{ color: "#28a745", fontWeight: "bold" }}>
+                                        ✔ Available
+                                    </div>
+                                ) : (
+                                    <div style={{ color: "#d9534f", fontWeight: "bold" }}>
+                                        ❌ Not Available
+                                    </div>
+                                )}
 
-                                    {!dress.isClaimed ? (
-                                        <div style={{ display: "flex", gap: "8px" }}>
+                                {selectedRequest &&
+                                    String(selectedRequest.donationId) === String(dress.id) && (
+                                        <form onSubmit={handleAcceptSubmit}>
+                                            <label>
+                                                Pickup Date:
+                                                <input
+                                                    type="date"
+                                                    value={pickupDate}
+                                                    onChange={(e) => setPickupDate(e.target.value)}
+                                                    required
+                                                />
+                                            </label>
+
+                                            <label>
+                                                Pickup Details:
+                                                <textarea
+                                                    value={pickupDetails}
+                                                    onChange={(e) => setPickupDetails(e.target.value)}
+                                                    placeholder="Enter pickup location and time"
+                                                    required
+                                                />
+                                            </label>
+
+                                            <button type="submit" disabled={savingDecision}>
+                                                {savingDecision ? "Saving..." : "Confirm Acceptance"}
+                                            </button>
+
                                             <button
                                                 type="button"
-                                                onClick={() => {
-                                                    if (typeof onUpdateDress === "function") {
-                                                        onUpdateDress(dress.id, { isClaimed: true });
-                                                    }
-                                                }}
-                                                style={{ backgroundColor: "#28a745", color: "white", padding: "6px 12px", border: "none", borderRadius: "4px", cursor: "pointer" }}
+                                                onClick={() => setSelectedRequest(null)}
                                             >
-                                                Accept
+                                                Cancel
                                             </button>
-                                            <button
-                                                type="button"
-                                                onClick={() => {
-                                                    if (typeof onUpdateDress === "function") {
-                                                        // Clears the request and makes it available again
-                                                        onUpdateDress(dress.id, {
-                                                            isRequested: false,
-                                                            requestedBy: null,
-                                                            isClaimed: false,
-                                                            status: "Not Available" // Explicit status flag
-                                                        });
-                                                    }
-                                                }}
-                                                style={{ backgroundColor: "#d9534f", color: "white", padding: "6px 12px", border: "none", borderRadius: "4px", cursor: "pointer" }}
-                                            >
-                                                Not Available
-                                            </button>
-                                        </div>
-                                    ) : (
-                                        <div style={{ color: "#007bff", fontWeight: "bold", marginTop: "5px" }}>
-                                            🎉 Donated / Claimed Successfully
-                                        </div>
+                                        </form>
                                     )}
-                                </div>
-                            ) : (
-                                <div style={{ color: "#28a745", fontWeight: "bold", margin: "10px 0" }}>
-                                    ✔ Available
-                                </div>
-                            )
-                            }
-                            < button
-                                className="delete-card-btn"
-                                onClick={() => handleDeleteDress(dress.id)}
-                            >
-                                Delete
-                            </button>
 
-                        </div>
+                                <button
+                                    className="delete-card-btn"
+                                    onClick={() => handleDeleteDress(dress.id)}
+                                >
+                                    Delete
+                                </button>
 
-                    ))}
+                            </div>
+                        );
+                    })}
                 </div>
-
-            )
-            }
-        </div >
+            )}
+        </div>
     );
 }
 
