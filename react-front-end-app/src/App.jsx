@@ -73,24 +73,65 @@ function App() {
     setDressList((prevList) => [dressWithDonor, ...prevList]);
   };
 
-  //Handler function to append new requests
-  const handleRequestDress = (dressId, currentUser) => {
+// Handler function to create a donation request
+const handleRequestDress = async (dressId, currentUser) => {
+  try {
+    const response = await fetch("http://localhost:8080/requests", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        donationId: dressId,
+        requesterId: currentUser.id,
+        requesterNotes: "",
+      }),
+    });
+
+    if (!response.ok) {
+      const errorMessage = await response.text();
+      throw new Error(errorMessage || "Unable to request this dress.");
+    }
+
+    const targetDress = dressList.find(
+      (dress) => dress.id === dressId
+    );
+
     setDressList((prevDresses) =>
       prevDresses.map((dress) =>
         dress.id === dressId
-          ? { ...dress, isRequested: true, status: "Pending Pickup", requestedBy: currentUser?.fullName }
+          ? {
+              ...dress,
+              isRequested: true,
+              available: false,
+              status: "Pending Pickup",
+              requestedBy: currentUser.fullName,
+            }
           : dress
       )
     );
 
-    const targetDress = dressList.find((dress) => dress.id === dressId);
     if (targetDress) {
-      setRequestedDresses((prevRequests) => {
-        if (prevRequests.some((item) => item.id === dressId)) return prevRequests;
-        return [...prevRequests, { ...targetDress, status: "Pending Pickup", requestedBy: currentUser?.fullName }];
-      });
+      setRequestedDresses((prevRequests) => [
+        ...prevRequests,
+        {
+          ...targetDress,
+          status: "Pending Pickup",
+          requestedBy: currentUser.fullName,
+        },
+      ]);
     }
-  };
+
+    return true;
+
+  } catch (error) {
+    console.error("Error requesting dress:", error);
+    alert(error.message || "Unable to request this dress.");
+    return false;
+  }
+};
+
+   
 
   const handleDeleteDress = async (idToDelete) => {
     try {
