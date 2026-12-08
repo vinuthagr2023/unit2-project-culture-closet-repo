@@ -1,10 +1,16 @@
-import { useState } from "react";
 import DressCard from "../dresscard/DressCard";
 import "./RecentDresses.css";
 
 function RecentDresses({ dresses =[]}) {
     // Take only the first 2 items from the array
-   const recentItems = dresses.slice(0, 2);
+   const recentItems = [...dresses]
+    .filter((dress) =>
+        dress.available === true &&
+        !dress.isClaimed &&
+        !dress.isRequested
+    )
+    .sort((a, b) => Number(b.id) - Number(a.id))
+    .slice(0, 2);
 
     return (
         <div className="recent-container">
