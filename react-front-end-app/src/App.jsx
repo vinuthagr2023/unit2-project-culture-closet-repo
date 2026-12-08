@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import { Routes, Route, Navigate, useNavigate, useLocation } from 'react-router-dom'
 import './App.css'
 import LandingPage from './components/landingpage/LandingPage'
@@ -12,6 +12,7 @@ import BrowseDresses from './components/browsedress/BrowseDresses'
 import Header from './components/header/Header'
 import MyRequests from './components/myrequest/MyRequests'
 import Footer from './components/footer/Footer'
+
 
 
 
@@ -50,6 +51,22 @@ function App() {
   }, []);
 
   const navigate = useNavigate();
+  const location = useLocation();
+
+  const hasCheckedInitialRoute = useRef(false);
+
+  // Redirect to home whenever the React app starts or reopens.
+  useEffect(() => {
+    if (hasCheckedInitialRoute.current) {
+      return;
+    }
+
+    hasCheckedInitialRoute.current = true;
+
+    if (location.pathname !== "/") {
+      navigate("/", { replace: true });
+    }
+  }, [location.pathname, navigate]);
 
   const handleLogin = (userData) => {
     setUser(userData);
@@ -89,7 +106,7 @@ function App() {
         alert("You cannot request a dress that you donated.");
         return false;
       }
-      
+
       const response = await fetch("http://localhost:8080/requests", {
         method: "POST",
         headers: {
@@ -229,7 +246,13 @@ function App() {
             path="/my-requests"
             element={<MyRequests requestedDresses={requestedDresses} user={user} dresses={dressList} />}
           />
+          <Route
+          path="/my-requests"
+          element={<MyRequests user={user} dresses={dressList} />}
+        />
         </Routes>
+
+      
       </main>
 
       <Footer />

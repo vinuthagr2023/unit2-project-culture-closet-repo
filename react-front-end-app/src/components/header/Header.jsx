@@ -14,6 +14,7 @@ function Header({ user, onLogout }) {
                     <div className="nav-left">
                         <Link to="/">Home</Link>
                         <Link to="/about">About</Link>
+                        <Link to="/my-requests">My Requests</Link>
                         <Link to="/browse-dresses">BrowseDresses</Link>
                         <Link to={isLoggedIn ? "/add-dress" : "/login"}>DonateDresses</Link>
                         <Link to="/recent-dresses" className="recent-item">
