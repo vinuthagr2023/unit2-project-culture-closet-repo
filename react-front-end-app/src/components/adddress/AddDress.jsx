@@ -12,12 +12,10 @@ function AddDress({ onAddDress, onDeleteDress, onUpdateDress, user, dresses }) {
     const [errorMessage, setErrorMessage] = useState("");
     const [deleteMessage, setDeleteMessage] = useState("");
 
-    const currentUsername = user?.username || user?.name || user?.email || (typeof user === 'string' ? user : null);
-    const useDresses = dresses.filter(dress =>
-        dress.donor === currentUsername ||
-        dress.donor === user?.username ||
-        dress.donor === user?.name ||
-        !dress.donor
+    const currentUsername = user?.fullName;
+
+    const useDresses = dresses.filter(
+        (dress) => dress.donor === currentUsername
     );
 
     const [formData, setFormData] = useState({
@@ -27,7 +25,7 @@ function AddDress({ onAddDress, onDeleteDress, onUpdateDress, user, dresses }) {
         age: '',
         size: '',
         condition: '',
-        imageUrl: ""
+        imageFile: null,
     });
 
 
@@ -53,7 +51,7 @@ function AddDress({ onAddDress, onDeleteDress, onUpdateDress, user, dresses }) {
         formData.age.trim() &&
         formData.size.trim() &&
         formData.condition.trim() &&
-        formData.imageUrl.trim()
+        formData.imageFile
     );
 
     const handleChange = (e) => {
@@ -77,7 +75,7 @@ function AddDress({ onAddDress, onDeleteDress, onUpdateDress, user, dresses }) {
         //setLastAddedDress(null);
 
     };
-    const handleSubmit = (e) => {
+    const handleSubmit = async (e) => {
         e.preventDefault();
         if (!isFormValid) {
             setErrorMessage("Please fill out all fields and select a photo before submitting.");
@@ -99,39 +97,79 @@ function AddDress({ onAddDress, onDeleteDress, onUpdateDress, user, dresses }) {
             return;
         }
 
-        if (typeof onAddDress !== "function") {
-            console.error("onAddDress prop was not passed correctly to AddDress component.");
+        if (!user?.id) {
+            setErrorMessage("Please login before adding a dress.");
             return;
         }
-        const assignedDonor = user?.username || user?.name || user?.email || (typeof user === 'string' ? user : "User");
+        // const assignedDonor = user?.username || user?.name || user?.email || (typeof user === 'string' ? user : "User");
+        try {
 
-        const newDress = {
-            ...formData,
-            itemName: itemNameTrimmed,
-            traditionStyle: styleTrimmed,
-            id: Date.now(),
-            donor: assignedDonor,
-            isRequested: false,
-        };
-        onAddDress(newDress);
+            const donationData = {
+                itemName: itemNameTrimmed,
+                cultureTradition: styleTrimmed,
+                gender: formData.gender,
+                age: formData.age,
+                size: formData.size.trim(),
+                condition: formData.condition.trim(),
+                available: true,
+                donor: { id: user.id }
+            };
+            const formDataToSend = new FormData();
 
-        setSuccessMessage('Dress added successfully!');
-        setErrorMessage("");
-        setDeleteMessage("");
+            formDataToSend.append(
+                "donation",
+                new Blob([JSON.stringify(donationData)], {
+                    type: "application/json"
+                })
+            );
 
-        //Reset form
-        setFormData({
-            itemName: "",
-            traditionStyle: "",
-            gender: "",
-            age: "",
-            size: "",
-            condition: '',
-            imageUrl: "",
-        });
+            if (formData.imageFile) {
+                formDataToSend.append("image", formData.imageFile);
+            }
 
-        setShowForm(false);
-    }
+            const response = await fetch("http://localhost:8080/donations", {
+                method: "POST",
+                body: formDataToSend
+            });
+
+            const responseData = await response.json();
+
+            if (!response.ok) {
+                throw new Error("Failed to add donation");
+            }
+
+            const newDress = {
+                ...responseData,
+                traditionStyle: responseData.cultureTradition,
+                donor: user.fullName,
+                isRequested: false
+            };
+
+            if (typeof onAddDress === "function") {
+                onAddDress(newDress);
+            }
+
+            setSuccessMessage('Dress added successfully!');
+            setErrorMessage("");
+            setDeleteMessage("");
+
+            //Reset form
+            setFormData({
+                itemName: "",
+                traditionStyle: "",
+                gender: "",
+                age: "",
+                size: "",
+                condition: '',
+                 imageFile: null,
+            });
+
+            setShowForm(false);
+        } catch (error) {
+            console.error("Error adding dress:", error);
+            setErrorMessage("Unable to connect to the server. Please make sure the backend is running.");
+        }
+    };
 
     const handleDeleteDress = (idToDelete) => {
         const itemToRemove = dresses.find((dress) => dress.id === idToDelete);
@@ -213,11 +251,11 @@ function AddDress({ onAddDress, onDeleteDress, onUpdateDress, user, dresses }) {
                         <input type="file" accept="image/*" onChange={(e) => {
                             const file = e.target.files[0];
                             if (file) {
-                                 const localImageUrl = URL.createObjectURL(file);
                                 setFormData((prev) => ({
                                     ...prev,
-                                    imageUrl: localImageUrl,
+                                    imageFile: file,
                                 }));
+
                                 setErrorMessage("");
                             }
                         }}
@@ -249,68 +287,68 @@ function AddDress({ onAddDress, onDeleteDress, onUpdateDress, user, dresses }) {
                                     ❌ Not Available
                                 </div>
                             ) : dress.isRequested ? (
-                                        <div style={{ margin: "10px 0" }}>
-                                            <div style={{ color: "#d9534f", fontWeight: "bold", marginBottom: "8px" }}>
-                                                🔔 Requested by {dress.requestedBy || "a user"}!
-                                            </div>
+                                <div style={{ margin: "10px 0" }}>
+                                    <div style={{ color: "#d9534f", fontWeight: "bold", marginBottom: "8px" }}>
+                                        🔔 Requested by {dress.requestedBy || "a user"}!
+                                    </div>
 
-                                            {!dress.isClaimed ? (
-                                                <div style={{ display: "flex", gap: "8px" }}>
-                                                    <button
-                                                        type="button"
-                                                        onClick={() => {
-                                                            if (typeof onUpdateDress === "function") {
-                                                                onUpdateDress(dress.id, { isClaimed: true });
-                                                            }
-                                                        }}
-                                                        style={{ backgroundColor: "#28a745", color: "white", padding: "6px 12px", border: "none", borderRadius: "4px", cursor: "pointer" }}
-                                                    >
-                                                        Accept
-                                                    </button>
-                                                    <button
-                                                        type="button"
-                                                        onClick={() => {
-                                                            if (typeof onUpdateDress === "function") {
-                                                                // Clears the request and makes it available again
-                                                                onUpdateDress(dress.id, {
-                                                                    isRequested: false,
-                                                                    requestedBy: null,
-                                                                    isClaimed: false,
-                                                                    status: "Not Available" // Explicit status flag
-                                                                });
-                                                            }
-                                                        }}
-                                                        style={{ backgroundColor: "#d9534f", color: "white", padding: "6px 12px", border: "none", borderRadius: "4px", cursor: "pointer" }}
-                                                    >
-                                                        Not Available
-                                                    </button>
-                                                </div>
-                                            ) : (
-                                                <div style={{ color: "#007bff", fontWeight: "bold", marginTop: "5px" }}>
-                                                    🎉 Donated / Claimed Successfully
-                                                </div>
-                                            )}
+                                    {!dress.isClaimed ? (
+                                        <div style={{ display: "flex", gap: "8px" }}>
+                                            <button
+                                                type="button"
+                                                onClick={() => {
+                                                    if (typeof onUpdateDress === "function") {
+                                                        onUpdateDress(dress.id, { isClaimed: true });
+                                                    }
+                                                }}
+                                                style={{ backgroundColor: "#28a745", color: "white", padding: "6px 12px", border: "none", borderRadius: "4px", cursor: "pointer" }}
+                                            >
+                                                Accept
+                                            </button>
+                                            <button
+                                                type="button"
+                                                onClick={() => {
+                                                    if (typeof onUpdateDress === "function") {
+                                                        // Clears the request and makes it available again
+                                                        onUpdateDress(dress.id, {
+                                                            isRequested: false,
+                                                            requestedBy: null,
+                                                            isClaimed: false,
+                                                            status: "Not Available" // Explicit status flag
+                                                        });
+                                                    }
+                                                }}
+                                                style={{ backgroundColor: "#d9534f", color: "white", padding: "6px 12px", border: "none", borderRadius: "4px", cursor: "pointer" }}
+                                            >
+                                                Not Available
+                                            </button>
                                         </div>
                                     ) : (
-                                        <div style={{ color: "#28a745", fontWeight: "bold", margin: "10px 0" }}>
-                                            ✔ Available
+                                        <div style={{ color: "#007bff", fontWeight: "bold", marginTop: "5px" }}>
+                                            🎉 Donated / Claimed Successfully
                                         </div>
-                                    )
-                                }
-                                < button
+                                    )}
+                                </div>
+                            ) : (
+                                <div style={{ color: "#28a745", fontWeight: "bold", margin: "10px 0" }}>
+                                    ✔ Available
+                                </div>
+                            )
+                            }
+                            < button
                                 className="delete-card-btn"
-                            onClick={() => handleDeleteDress(dress.id)}
+                                onClick={() => handleDeleteDress(dress.id)}
                             >
-                            Delete
-                        </button>
+                                Delete
+                            </button>
 
                         </div>
 
-            ))}
-        </div>
+                    ))}
+                </div>
 
-    )
-}
+            )
+            }
         </div >
     );
 }

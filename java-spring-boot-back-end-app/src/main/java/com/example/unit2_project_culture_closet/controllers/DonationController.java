@@ -8,8 +8,13 @@ import com.example.unit2_project_culture_closet.repositories.UserRepository;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.List;
+import java.util.UUID;
 
 @RestController
 @RequestMapping("/donations")
@@ -24,28 +29,57 @@ public class DonationController {
         this.userRepository = userRepository;
     }
 
-    @PostMapping
-    public DonationResponse addDress(@RequestBody Donation donation){
 
-        if(donation.getDonor()== null){
+    private String saveImage(MultipartFile image) throws IOException {
+        if (image == null || image.isEmpty()) {
+            return null;
+        }
+
+        String originalFilename = image.getOriginalFilename();
+        String extension = "";
+
+        if (originalFilename != null && originalFilename.contains(".")) {
+            extension = originalFilename.substring(
+                    originalFilename.lastIndexOf(".")
+            );
+        }
+
+        String filename = UUID.randomUUID() + extension;
+
+        Path uploadDirectory = Path.of("uploads").toAbsolutePath();
+        Files.createDirectories(uploadDirectory);
+
+        Path filePath = uploadDirectory.resolve(filename);
+        image.transferTo(filePath);
+
+        return "http://localhost:8080/uploads/" + filename;
+    }
+
+
+    @PostMapping(consumes = "multipart/form-data")
+    public DonationResponse addDonation(
+            @RequestPart("donation") Donation donation,
+            @RequestPart(value = "image", required = false) MultipartFile image
+    ) throws IOException {
+
+        if (donation.getDonor() == null || donation.getDonor().getId() == null) {
             throw new RuntimeException("Donor information is required");
-
         }
-        Long donorId = donation.getDonor().getId();
 
-        User donor = userRepository.findById(donorId).orElse(null);
-
-        if (donor == null) {
-            throw new RuntimeException("Donor ID does not exist");
-        }
+        User donor = userRepository.findById(donation.getDonor().getId())
+                .orElseThrow(() -> new RuntimeException("Donor not found"));
 
         donation.setDonor(donor);
+
+        if (image != null && !image.isEmpty()) {
+            donation.setImageUrl(saveImage(image));
+        }
+
         Donation savedDonation = donationRepository.save(donation);
 
-        // Return only safe donation fields
         return new DonationResponse(savedDonation);
-
     }
+
 
 
     @GetMapping
@@ -96,14 +130,38 @@ public class DonationController {
         return new ResponseEntity<>(response, HttpStatus.OK);
     }
 
+
     @DeleteMapping("/{id}")
-    public ResponseEntity<String> deleteDressById(@PathVariable Long id){
+    public ResponseEntity<String> deleteDressById(@PathVariable Long id) {
+
         Donation existingDonation = donationRepository.findById(id).orElse(null);
 
         if (existingDonation == null) {
             return new ResponseEntity<>("Donation not found", HttpStatus.NOT_FOUND);
         }
-         donationRepository.deleteById(id);
+
+        // Delete the associated image file
+        String imageUrl = existingDonation.getImageUrl();
+
+        if (imageUrl != null && !imageUrl.isBlank()) {
+            try {
+                String filename = imageUrl.substring(imageUrl.lastIndexOf("/") + 1);
+
+                Path imagePath = Path.of("uploads").toAbsolutePath().resolve(filename);
+
+                Files.deleteIfExists(imagePath);
+
+            } catch (IOException e) {
+                return new ResponseEntity<>(
+                        "Unable to delete donation image",
+                        HttpStatus.INTERNAL_SERVER_ERROR
+                );
+            }
+        }
+
+        // Delete donation from MySQL
+        donationRepository.delete(existingDonation);
+
         return new ResponseEntity<>("Donation deleted successfully", HttpStatus.OK);
     }
 

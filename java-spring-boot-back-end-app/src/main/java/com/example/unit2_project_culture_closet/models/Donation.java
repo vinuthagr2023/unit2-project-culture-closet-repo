@@ -16,6 +16,7 @@ public class Donation {
     private String age;
     @Column(name = "clothing_condition")
     private String condition;
+    private String size;
     private String imageUrl;
     private Boolean available = true;
 
@@ -24,19 +25,28 @@ public class Donation {
     private User donor;
 
     public Donation(String itemName, String cultureTradition,
-                    String gender, String age, String condition,
+                    String gender, String age, String condition, String size,
                     String imageUrl, User donor, Boolean available) {
         this.itemName = itemName;
         this.cultureTradition = cultureTradition;
         this.gender = gender;
         this.age = age;
         this.condition = condition;
+        this.size = size;
         this.imageUrl = imageUrl;
         this.donor = donor;
         this.available = available;
     }
 
     public Donation() {
+    }
+
+    public String getSize() {
+        return size;
+    }
+
+    public void setSize(String size) {
+        this.size = size;
     }
 
     public Long getId() {

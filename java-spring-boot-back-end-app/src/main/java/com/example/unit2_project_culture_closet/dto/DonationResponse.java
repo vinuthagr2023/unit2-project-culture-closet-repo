@@ -9,6 +9,7 @@ public class DonationResponse {
     private String gender;
     private String age;
     private String condition;
+    private String size;
     private String imageUrl;
     private Boolean available;
     private UserResponse donor;
@@ -20,6 +21,7 @@ public class DonationResponse {
         this.gender = donation.getGender();
         this.age = donation.getAge();
         this.condition = donation.getCondition();
+        this.size = donation.getSize();
         this.imageUrl = donation.getImageUrl();
         this.available = donation.getAvailable();
 
@@ -47,6 +49,10 @@ public class DonationResponse {
 
     public String getGender() {
         return gender;
+    }
+
+    public String getSize() {
+        return size;
     }
 
     public String getAge() {

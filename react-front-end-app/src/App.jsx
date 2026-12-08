@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { Routes, Route, Navigate, useNavigate, useLocation } from 'react-router-dom'
 import './App.css'
 import LandingPage from './components/landingpage/LandingPage'
@@ -8,7 +8,7 @@ import AboutPage from './components/about/AboutPage'
 import RecentDresses from './components/recentdresses/RecentDresses'
 import AddDress from './components/adddress/AddDress'
 import BrowseDresses from './components/browsedress/BrowseDresses'
-import initialDressList from './data/mockData'
+//import initialDressList from './data/mockData'
 import Header from './components/header/Header'
 import MyRequests from './components/myrequest/MyRequests'
 import Footer from './components/footer/Footer'
@@ -16,25 +16,52 @@ import Footer from './components/footer/Footer'
 
 
 function App() {
-  const [dressList, setDressList] = useState(initialDressList);
+  const [dressList, setDressList] = useState([]);
   const [user, setUser] = useState(null); // tracks logged in username
   const [requestedDresses, setRequestedDresses] = useState([]);
 
+  useEffect(() => {
+    const fetchDresses = async () => {
+      try {
+        const response = await fetch("http://localhost:8080/donations");
+
+        if (!response.ok) {
+          throw new Error("Failed to fetch donations");
+        }
+
+        const data = await response.json();
+
+        const formattedDresses = data.map((dress) => ({
+          ...dress,
+          traditionStyle: dress.cultureTradition,
+          donor: dress.donor?.fullName || "Unknown",
+          donorId: dress.donor?.id,
+          isRequested: !dress.available
+        }));
+
+        setDressList(formattedDresses);
+
+      } catch (error) {
+        console.error("Error fetching donations:", error);
+      }
+    };
+
+    fetchDresses();
+  }, []);
 
   const navigate = useNavigate();
- 
-const handleLogin = (userData) => {
+
+  const handleLogin = (userData) => {
     setUser(userData);
-};
+  };
 
   const isLoggedIn = Boolean(user);
-
+console.log("Current logged-in user:", user);
 
   const handleLogout = () => {
     setUser(null);
     setRequestedDresses([]);
-    setDressList(initialDressList);
-    navigate("/");
+     navigate("/");
   };
   const handleAddDress = (newDress) => {
     const dressWithDonor = {
@@ -51,7 +78,7 @@ const handleLogin = (userData) => {
     setDressList((prevDresses) =>
       prevDresses.map((dress) =>
         dress.id === dressId
-          ? { ...dress, isRequested: true, status: "Pending Pickup", requestedBy: currentUser?.fullName}
+          ? { ...dress, isRequested: true, status: "Pending Pickup", requestedBy: currentUser?.fullName }
           : dress
       )
     );
@@ -65,9 +92,29 @@ const handleLogin = (userData) => {
     }
   };
 
-  const handleDeleteDress = (idToDelete) => {
-    setDressList((prevDresses) => prevDresses.filter((dress) => Number(dress.id) !== Number(idToDelete)));
-  };
+  const handleDeleteDress = async (idToDelete) => {
+    try {
+        const response = await fetch(
+            `http://localhost:8080/donations/${idToDelete}`,
+            {
+                method: "DELETE"
+            }
+        );
+
+        if (!response.ok) {
+            throw new Error("Failed to delete donation");
+        }
+
+        // Update React state after successful backend deletion
+        setDressList((prevList) =>
+            prevList.filter((dress) => dress.id !== idToDelete)
+        );
+
+    } catch (error) {
+        console.error("Error deleting dress:", error);
+        alert("Unable to delete dress. Please try again.");
+    }
+};
 
   const handleUpdateDressStatus = (id, updates) => {
     setDressList((prevList) =>
@@ -99,7 +146,7 @@ const handleLogin = (userData) => {
             element={isLoggedIn ? (
               <Navigate to="/" replace />
             ) : (
-             <RegistrationPage onRegister={handleLogin} />
+              <RegistrationPage onRegister={handleLogin} />
             )}
           />
           <Route path='/recent-dresses' element={<RecentDresses dresses={dressList} />} />
