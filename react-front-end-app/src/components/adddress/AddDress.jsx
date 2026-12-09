@@ -494,7 +494,7 @@ function AddDress({ onAddDress, onDeleteDress, onUpdateDress, user, dresses }) {
                                     </div>
                                 ) : (
                                     <div style={{ color: "#d9534f", fontWeight: "bold" }}>
-                                        ❌ Not Available
+                                        ❌  No Longer Available
                                     </div>
                                 )}
 

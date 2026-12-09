@@ -7,6 +7,7 @@ function LoginPage({ onLogin }) {
         email: "",
         password: "",
     });
+    const [errorMessage, setErrorMessage] = useState("");
     const navigate = useNavigate();
 
     const handleChange = (e) => {
@@ -19,17 +20,18 @@ function LoginPage({ onLogin }) {
 
     const handleLoginClick = async (e) => {
         e.preventDefault();
+        setErrorMessage("");
         const email = formData.email.trim();
         const password = formData.password.trim();
 
         const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
         if (!emailPattern.test(email)) {
-            alert("Please enter a valid email address containing '@' and a domain (e.g. name@example.com).");
+            setErrorMessage("Please enter a valid email address.");
             return;
         }
 
         if (!password || password.length < 6) {
-            alert("Please enter a valid password (at least 6 characters long).");
+            setErrorMessage("Password must be at least 6 characters long.");
             return;
         }
         try {
@@ -53,7 +55,7 @@ function LoginPage({ onLogin }) {
             }
 
             if (!response.ok) {
-                alert(responseData.message || "Invalid email or password.");
+                setErrorMessage("Invalid email or password.");
                 return;
             }
 
@@ -67,7 +69,7 @@ function LoginPage({ onLogin }) {
             });
         } catch (error) {
             console.error("Login error:", error);
-            alert("Unable to connect to the server. Please make sure the backend is running.");
+            setErrorMessage("Unable to connect to the server. Please try again later.");
         }
     };
 
@@ -76,6 +78,11 @@ function LoginPage({ onLogin }) {
         <div className="login-container">
             <h2> User Login </h2>
             <form onSubmit={handleLoginClick}>
+                {errorMessage && (
+                    <p className="error-message">
+                        {errorMessage}
+                    </p>
+                )}
                 <label> Email:
                     <input type="email" name="email" value={formData.email} onChange={handleChange}
                         placeholder="Enter your email" title="example: name@example.com"

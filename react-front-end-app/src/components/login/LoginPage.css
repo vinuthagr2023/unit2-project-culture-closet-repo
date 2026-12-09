@@ -72,6 +72,14 @@
   transform: translateY(-1px);
 }
 
+.error-message {
+    color: #d93025;
+    font-size: 20px !important;
+    font-weight: 600;
+    margin: 12px 0;
+    text-align: center;
+}
+
 /* Tablet */
 @media (max-width: 768px) {
   .login-container {

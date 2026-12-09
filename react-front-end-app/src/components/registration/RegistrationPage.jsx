@@ -10,6 +10,8 @@ function RegistrationPage({onRegister}) {
         password: "",
     });
 
+    const [errorMessage,setErrorMessage]= useState("");
+
     
     const navigate = useNavigate();
 
@@ -24,6 +26,7 @@ function RegistrationPage({onRegister}) {
 
     const handleRegister = async (e) => {
         e.preventDefault();
+        setErrorMessage("");
 
         const fullName = formData.fullName.trim();
         const email = formData.email.trim();
@@ -32,18 +35,18 @@ function RegistrationPage({onRegister}) {
 
         // Validate full name
         if (!fullName) {
-            alert("Please enter your full name.");
+            setErrorMessage("Please enter your full name.");
             return;
         }
 
         // Validate phone number
         if (!/^\d{10}$/.test(phoneNo)) {
-            alert("Phone number must contain exactly 10 digits.");
+            setErrorMessage("Phone number must contain exactly 10 digits.");
             return;
         }
 
         if (password.length < 6 || password.length > 15) {
-            alert("Password must be between 6 and 15 characters.");
+            setErrorMessage("Password must be between 6 and 15 characters.");
             return;
         }
         const userData = {
@@ -54,7 +57,7 @@ function RegistrationPage({onRegister}) {
         };
 
       try {
-        console.log("Register button clicked. Sending data:", userData);
+       // console.log("Register button clicked. Sending data:", userData);
             const response = await fetch("http://localhost:8080/users", {
                 method: "POST",
                 headers: {
@@ -76,7 +79,7 @@ function RegistrationPage({onRegister}) {
             }
 
             if (!response.ok) {
-                alert(
+                setErrorMessage(
                     responseData.message ||
                     responseData.error ||
                     "Registration failed. Please try again."
@@ -85,13 +88,13 @@ function RegistrationPage({onRegister}) {
             }
 
             onRegister(responseData);
-            alert("Registration successful! Welcome to Cultural Closet!");
+            setErrorMessage("Registration successful! Welcome to Cultural Closet!");
 
             navigate("/");
 
         } catch (error) {
             console.error("Registration error:", error);
-            alert("Unable to connect to the server. Please make sure the backend is running.");
+            setErrorMessage("Unable to connect to the server. Please make sure the backend is running.");
         }
     };
 
@@ -100,6 +103,11 @@ function RegistrationPage({onRegister}) {
             <h2>Create Your Account</h2>
 
             <form onSubmit={handleRegister}>
+                {errorMessage && (
+                    <p className="error-message">
+                        {errorMessage}
+                    </p>
+                )}
                 <label>
                     Full Name:
                     <input
