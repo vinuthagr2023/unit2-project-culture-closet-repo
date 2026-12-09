@@ -58,3 +58,53 @@
 .item-card p:last-of-type {
     margin-bottom: 15px;
 }
+
+/* Tablet */
+@media (max-width: 768px) {
+    .item-card-image {
+        width: 75%;
+    }
+
+    .item-card h4 {
+        font-size: 22px;
+        margin: 12px 12px 6px 12px;
+    }
+
+    .item-card p,
+    .item-card p strong {
+        font-size: 18px;
+    }
+
+    .item-card p {
+        margin: 4px 12px;
+    }
+}
+
+/* Mobile */
+@media (max-width: 480px) {
+    .item-card-image {
+        width: 100%;
+    }
+
+    .no-image-box {
+        min-height: 160px;
+    }
+
+    .item-card h4 {
+        font-size: 20px;
+        margin: 10px 10px 6px 10px;
+    }
+
+    .item-card p,
+    .item-card p strong {
+        font-size: 16px;
+    }
+
+    .item-card p {
+        margin: 4px 10px;
+    }
+
+    .item-card p:last-of-type {
+        margin-bottom: 12px;
+    }
+}

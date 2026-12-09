@@ -131,14 +131,17 @@ function App() {
       }
 
       const selectedDress = dressList.find(
-        (dress) => dress.id === dressId
+        (dress) => String(dress.id) === String(dressId)
       );
 
-      if (selectedDress?.donorId === currentUser.id) {
-        alert("You cannot request a dress that you donated.");
+      if (
+        String(selectedDress?.donorId) === String(currentUser.id)
+      ) {
+        alert(
+          "You cannot request your own donation. Please browse dresses donated by other users."
+        );
         return false;
       }
-
       const response = await fetch("http://localhost:8080/requests", {
         method: "POST",
         headers: {
@@ -157,7 +160,7 @@ function App() {
       }
 
       const targetDress = dressList.find(
-        (dress) => dress.id === dressId
+        (dress) => String(dress.id) === String(dressId)
       );
 
       setDressList((prevDresses) =>
@@ -209,11 +212,12 @@ function App() {
         throw new Error("Failed to delete donation");
       }
 
-      // Update React state after successful backend deletion
+      // Remove archived donation from the active donation list
       setDressList((prevList) =>
-        prevList.filter((dress) => dress.id !== idToDelete)
+        prevList.filter(
+          (dress) => String(dress.id) !== String(idToDelete)
+        )
       );
-
     } catch (error) {
       console.error("Error deleting dress:", error);
       alert("Unable to delete dress. Please try again.");

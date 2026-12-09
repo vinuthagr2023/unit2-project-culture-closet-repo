@@ -128,7 +128,7 @@
     text-decoration: underline;
 }
 
-/* Mobile Responsiveness */
+/* Tablet */
 @media (max-width: 768px) {
   .main-header {
     flex-direction: column;
@@ -137,15 +137,133 @@
     padding: 16px;
   }
 
+  .header-brand {
+    padding: 6px 14px;
+  }
+
+  .header-brand .title {
+    font-size: 32px;
+  }
+
+  .header-brand .logo {
+    font-size: 18px;
+  }
+
   .nav {
     justify-content: center;
     gap: 8px;
+  }
+
+  .nav-right {
+    margin-left: 0;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+
+  .nav a {
+    font-size: 18px;
+    padding: 6px 10px;
   }
 
   .user-session {
     flex-direction: column;
     gap: 8px;
     width: 100%;
+    margin-left: 0;
     justify-content: center;
+    box-sizing: border-box;
+  }
+
+  .user-session span {
+    font-size: 20px;
+  }
+
+  .user-session strong {
+    font-size: 18px;
+  }
+
+  .user-register {
+    margin-left: 0;
+  }
+}
+
+/* Mobile */
+@media (max-width: 480px) {
+  .main-header {
+    padding: 12px;
+  }
+
+  .header-brand {
+    padding: 6px 10px;
+    border-width: 3px;
+  }
+
+  .header-brand .title {
+    font-size: 26px;
+  }
+
+  .header-brand .logo {
+    font-size: 16px;
+    letter-spacing: 0.5px;
+  }
+
+  .nav {
+    gap: 6px;
+    margin-top: 8px;
+    margin-bottom: 12px;
+  }
+
+  .nav a {
+    font-size: 16px;
+    padding: 5px 8px;
+  }
+
+  .user-session {
+    padding: 8px 12px;
+    border-radius: 14px;
+  }
+
+  .user-session span {
+    font-size: 18px;
+  }
+
+  .user-session strong {
+    font-size: 16px;
+  }
+
+  .user-session button {
+    width: 100%;
+    padding: 8px 12px;
+  }
+}
+
+/* Reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  .user-session button {
+    transition: none;
+  }
+
+  .user-session button:hover {
+    transform: none;
+  }
+}
+
+/* Print */
+@media print {
+  .header-brand {
+    background-color: transparent;
+    border: 1px solid #000000;
+  }
+
+  .header-brand .title,
+  .header-brand .logo,
+  .nav a,
+  .user-session span,
+  .user-session strong {
+    color: #000000;
+  }
+
+  .user-session button {
+    display: none;
   }
 }

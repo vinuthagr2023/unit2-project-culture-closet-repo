@@ -71,9 +71,85 @@
   background-color: #8dea92;
   transform: translateY(-1px);
 }
+
+/* Tablet */
+@media (max-width: 768px) {
+  .login-container {
+    margin: 40px 24px;
+    padding: 28px 24px;
+  }
+
+  .login-container h2 {
+    font-size: 26px;
+    margin-bottom: 20px;
+  }
+
+  .login-container label {
+    font-size: 19px;
+  }
+}
+
+/* Mobile */
 @media (max-width: 480px) {
   .login-container {
-    margin: 30px 16px;
-    padding: 24px 20px;
+    margin: 24px 12px;
+    padding: 20px 16px;
+    border-radius: 10px;
+  }
+
+  .login-container h2 {
+    font-size: 22px;
+    margin-bottom: 16px;
+  }
+
+  .login-container label {
+    font-size: 17px;
+    margin-bottom: 8px;
+  }
+
+  .login-container input[type="email"],
+  .login-container input[type="password"] {
+    padding: 10px 12px;
+    font-size: 0.95rem;
+  }
+
+  .Dlogin-button {
+    padding: 11px 0;
+    font-size: 1rem;
+  }
+}
+
+/* Reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  .login-container input[type="email"],
+  .login-container input[type="password"],
+  .Dlogin-button {
+    transition: none;
+  }
+
+  .Dlogin-button:hover {
+    transform: none;
+  }
+}
+
+/* Print */
+@media print {
+  .login-container {
+    margin: 16px auto;
+    box-shadow: none;
+    border: 1px solid #000000;
+    break-inside: avoid;
+  }
+
+  .login-container h2,
+  .login-container label {
+    color: #000000;
+  }
+
+  .Dlogin-button {
+    background-color: transparent;
+    color: #000000;
+    border: 1px solid #000000;
+    transform: none;
   }
 }

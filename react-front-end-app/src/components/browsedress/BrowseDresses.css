@@ -201,74 +201,76 @@
     cursor: not-allowed;
     opacity: 0.7;
 }
-/* Breakpoint 1: Tablets and smaller screens (768px and below) */
+/* Tablet */
 @media (max-width: 768px) {
-    .browse-container {
-        padding: 20px 15px;
+    .item-card-image {
+        width: 75%;
     }
 
-    .browse-container h1 {
-        font-size: 1.75rem;
+    .item-card h4 {
+        font-size: 22px;
+        margin: 12px 12px 6px 12px;
     }
 
-    /* Stack filter controls vertically */
-    .filter-controls {
-        flex-direction: column;
-        padding: 15px;
-        gap: 10px;
-    }
-    
-    .filter-controls input[type="text"],
-    .filter-controls select {
-        width: 100%;
-        min-width: 100%; /* Overrides the 240px min-width from desktop */
+    .item-card p,
+    .item-card p strong {
+        font-size: 18px;
     }
 
-    /* Slightly reduce the gap between cards */
-    .dresses-container {
-        gap: 15px;
-    }
-    
- 
-    .dresses-container img {
-        width: 100%; 
-        height: 250px;
+    .item-card p {
+        margin: 4px 12px;
     }
 }
 
-/* Breakpoint 2: Mobile phones (480px and below) */
+/* Mobile */
 @media (max-width: 480px) {
-    .browse-container {
-        padding: 15px 10px;
+    .item-card-image {
+        width: 100%;
     }
 
-    .browse-container h1 {
-        font-size: 1.5rem;
-        margin-bottom: 15px;
+    .no-image-box {
+        min-height: 160px;
     }
 
-    .success-banner, 
-    .warning-banner {
-        font-size: 16px;
-        padding: 10px 15px;
-        flex-direction: column;
-        text-align: center;
-        gap: 10px;
+    .item-card h4 {
+        font-size: 20px;
+        margin: 10px 10px 6px 10px;
     }
 
-    .req-link {
+    .item-card p,
+    .item-card p strong {
         font-size: 16px;
     }
 
-    /* Force the grid into a strict single column for small phones */
-    .dresses-container {
-        grid-template-columns: 1fr;
-        gap: 15px;
+    .item-card p {
+        margin: 4px 10px;
     }
 
-    .dresses-container h3{
-        font-size: 1.15rem;
+    .item-card p:last-of-type {
+        margin-bottom: 12px;
     }
-
 }
 
+/* Reduced motion */
+@media (prefers-reduced-motion: reduce) {
+    .item-card {
+        transition: none;
+    }
+
+    .item-card:hover {
+        transform: none;
+    }
+}
+
+/* Print */
+@media print {
+    .item-card {
+        box-shadow: none;
+        break-inside: avoid;
+    }
+
+    .item-card:hover {
+        transform: none;
+        box-shadow: none;
+    }
+}

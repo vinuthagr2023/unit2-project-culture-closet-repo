@@ -88,6 +88,7 @@ public class DonationRequestController {
             savedRequest.getId(),
             donation.getId(),
             donation.getItemName(),
+            donation.getImageUrl(),
             requester.getId(),
             requester.getFullName(),
             savedRequest.getStatus(),
@@ -151,6 +152,7 @@ public class DonationRequestController {
                 savedRequest.getId(),
                 savedRequest.getDonation().getId(),
                 savedRequest.getDonation().getItemName(),
+                savedRequest.getDonation().getImageUrl(),
                 savedRequest.getRequester().getId(),
                 savedRequest.getRequester().getFullName(),
                 savedRequest.getStatus(),
@@ -176,6 +178,7 @@ public class DonationRequestController {
                         request.getId(),
                         request.getDonation().getId(),
                         request.getDonation().getItemName(),
+                        request.getDonation().getImageUrl(),
                         request.getRequester().getId(),
                         request.getRequester().getFullName(),
                         request.getStatus(),
@@ -206,6 +209,7 @@ public class DonationRequestController {
                 request.getId(),
                 request.getDonation().getId(),
                 request.getDonation().getItemName(),
+                request.getDonation().getImageUrl(),
                 request.getRequester().getId(),
                 request.getRequester().getFullName(),
                 request.getStatus(),
@@ -236,6 +240,7 @@ public class DonationRequestController {
                         request.getId(),
                         request.getDonation().getId(),
                         request.getDonation().getItemName(),
+                        request.getDonation().getImageUrl(),
                         request.getRequester().getId(),
                         request.getRequester().getFullName(),
                         request.getStatus(),
@@ -269,6 +274,7 @@ public class DonationRequestController {
                         request.getId(),
                         request.getDonation().getId(),
                         request.getDonation().getItemName(),
+                        request.getDonation().getImageUrl(),
                         request.getRequester().getId(),
                         request.getRequester().getFullName(),
                         request.getStatus(),
@@ -282,4 +288,35 @@ public class DonationRequestController {
 
         return new ResponseEntity<>(response, HttpStatus.OK);
     }
+
+// Allow a requester to delete only their own rejected request
+@DeleteMapping("/{id}")
+public ResponseEntity<String> deleteRejectedRequest( @PathVariable Long id,
+        @RequestParam Long requesterId) {
+
+    DonationRequest request = donationRequestRepository
+            .findById(id)
+            .orElse(null);
+
+    if (request == null) {
+        return new ResponseEntity<>("Request not found", HttpStatus.NOT_FOUND);
+    }
+
+    // Check that the logged-in requester owns this request
+    if (!request.getRequester().getId().equals(requesterId)) {
+        return new ResponseEntity<>("Not authorized", HttpStatus.FORBIDDEN);
+    }
+
+    // Only rejected requests can be deleted
+    if (!"REJECTED".equals(request.getStatus())) {
+        return new ResponseEntity<>(
+                "Only rejected requests can be deleted",
+                HttpStatus.BAD_REQUEST
+        );
+    }
+
+    donationRequestRepository.delete(request);
+
+    return new ResponseEntity<>("Rejected request deleted successfully", HttpStatus.OK);
+}
 }

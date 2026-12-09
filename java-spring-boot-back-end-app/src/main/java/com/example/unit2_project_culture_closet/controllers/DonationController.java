@@ -84,7 +84,10 @@ public class DonationController {
 
     @GetMapping
     public ResponseEntity<List<DonationResponse>> getAllDresses() {
-        List<Donation> donations = donationRepository.findAll();
+        List<Donation> donations = donationRepository.findAll()
+                .stream()
+                .filter(donation -> !Boolean.TRUE.equals(donation.getArchived()))
+                .toList();
         List<DonationResponse> response = donations.stream()
                 .map(DonationResponse::new).toList();
         return new ResponseEntity<>(response, HttpStatus.OK);
@@ -131,6 +134,7 @@ public class DonationController {
     }
 
 
+
     @DeleteMapping("/{id}")
     public ResponseEntity<String> deleteDressById(@PathVariable Long id) {
 
@@ -140,30 +144,9 @@ public class DonationController {
             return new ResponseEntity<>("Donation not found", HttpStatus.NOT_FOUND);
         }
 
-        // Delete the associated image file
-        String imageUrl = existingDonation.getImageUrl();
+        existingDonation.setArchived(true);
+        donationRepository.save(existingDonation);
 
-        if (imageUrl != null && !imageUrl.isBlank()) {
-            try {
-                String filename = imageUrl.substring(imageUrl.lastIndexOf("/") + 1);
-
-                Path imagePath = Path.of("uploads").toAbsolutePath().resolve(filename);
-
-                Files.deleteIfExists(imagePath);
-
-            } catch (IOException e) {
-                return new ResponseEntity<>(
-                        "Unable to delete donation image",
-                        HttpStatus.INTERNAL_SERVER_ERROR
-                );
-            }
-        }
-
-        // Delete donation from MySQL
-        donationRepository.delete(existingDonation);
-
-        return new ResponseEntity<>("Donation deleted successfully", HttpStatus.OK);
+        return new ResponseEntity<>("Donation archived successfully", HttpStatus.OK);
     }
-
-
 }

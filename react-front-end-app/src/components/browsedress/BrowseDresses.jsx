@@ -127,6 +127,7 @@ function BrowseDresses({ dresses = [], user, requestedDresses = [], onRequestDre
                         );
                         return (
                             <div key={dress.id}>
+                                {console.log("Dress image data:", dress.itemName, dress.imageUrl)}
                                 {dress.imageUrl ? (
                                     <img src={dress.imageUrl}
                                         alt={dress.itemName} />

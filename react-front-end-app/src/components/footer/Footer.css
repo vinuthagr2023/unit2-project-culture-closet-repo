@@ -28,3 +28,50 @@
     transform: translateX(30%);
   }
 }
+
+/* Mobile */
+@media (max-width: 480px) {
+  .footer {
+    padding: 12px 12px;
+    margin-top: 24px;
+  }
+
+  .moving-text {
+    font-size: 17px;
+  }
+
+  @keyframes moveText {
+    from {
+      transform: translateX(-10%);
+    }
+
+    to {
+      transform: translateX(10%);
+    }
+  }
+}
+
+/* Reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  .moving-text {
+    animation: none;
+    transform: none;
+  }
+}
+
+/* Print */
+@media print {
+  .footer {
+    background-color: transparent;
+    color: #000000;
+    border-top: 1px solid #000000;
+    margin-top: 16px;
+    break-inside: avoid;
+  }
+
+  .moving-text {
+    color: #000000;
+    animation: none;
+    transform: none;
+  }
+}

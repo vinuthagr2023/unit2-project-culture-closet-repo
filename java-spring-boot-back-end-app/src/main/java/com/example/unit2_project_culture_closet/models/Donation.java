@@ -19,6 +19,7 @@ public class Donation {
     private String size;
     private String imageUrl;
     private Boolean available = true;
+    private Boolean archived = false;
 
     @ManyToOne
     @JoinColumn(name = "donor_id")
@@ -39,6 +40,14 @@ public class Donation {
     }
 
     public Donation() {
+    }
+
+    public Boolean getArchived() {
+        return archived;
+    }
+
+    public void setArchived(Boolean archived) {
+        this.archived = archived;
     }
 
     public String getSize() {

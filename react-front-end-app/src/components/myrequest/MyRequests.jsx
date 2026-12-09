@@ -7,6 +7,7 @@ function MyRequests({ user, dresses = [] }) {
     const [myRequests, setMyRequests] = useState([]);
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState("");
+    const [successMessage, setSuccessMessage] = useState("");
 
     useEffect(() => {
         if (!user?.id) {
@@ -40,6 +41,42 @@ function MyRequests({ user, dresses = [] }) {
         fetchMyRequests();
     }, [user?.id]);
 
+
+    const handleDeleteRequest = async (requestId) => {
+        const confirmDelete = window.confirm(
+            "Are you sure you want to delete this rejected request?"
+        );
+
+        if (!confirmDelete) return;
+
+        try {
+            const response = await fetch(
+                `http://localhost:8080/requests/${requestId}?requesterId=${user.id}`,
+                {
+                    method: "DELETE"
+                }
+            );
+
+            if (!response.ok) {
+                throw new Error(await response.text());
+            }
+
+            // Remove the deleted request from the page
+            setMyRequests((prevRequests) =>
+                prevRequests.filter(
+                    (request) => request.id !== requestId
+                )
+            );
+
+            setSuccessMessage("Rejected request deleted successfully!");
+            setError("");
+
+        } catch (error) {
+            console.error("Error deleting request:", error);
+            setError(error.message || "Unable to delete request.");
+        }
+    };
+
     if (!user) {
         return (
             <div className="my-request-container">
@@ -60,9 +97,12 @@ function MyRequests({ user, dresses = [] }) {
 
             {loading && <p>Loading your requests...</p>}
             {error && <p>{error}</p>}
+            {successMessage && (
+                <p style={{ color: "green" }}>{successMessage}</p>
+            )}
 
             {!loading && !error && myRequests.length === 0 ? (
-             <div className="not-req">
+                <div className="not-req">
                     <p>You have not requested any dresses yet.</p>
                     <Link
                         to="/browse-dresses"
@@ -77,7 +117,7 @@ function MyRequests({ user, dresses = [] }) {
                 </div>
             ) : !loading && !error ? (
                 <div className="dress-container">
-                     {myRequests.map((request) => {
+                    {myRequests.map((request) => {
                         const liveDress = dresses.find(
                             (dress) =>
                                 String(dress.id) === String(request.donationId)
@@ -85,13 +125,16 @@ function MyRequests({ user, dresses = [] }) {
 
                         return (
                             <div key={request.id} className="dress-card">
-                                {(liveDress.imageUrl || liveDress.image) ? (
-                                    <img src={liveDress.imageUrl || liveDress.image} alt={liveDress.itemName || "Dress"} />
+                                {(request.imageUrl || liveDress?.imageUrl || liveDress?.image) ? (
+                                    <img
+                                        src={request.imageUrl || liveDress?.imageUrl || liveDress?.image}
+                                        alt={request.itemName || "Dress"}
+                                    />
                                 ) : (
                                     <span>No Image Provided</span>
                                 )}
 
-                                 <h3> {request.itemName || liveDress.itemName || "Unnamed Item"} </h3>
+                                <h3> {request.itemName || liveDress.itemName || "Unnamed Item"} </h3>
                                 <p><strong>Status</strong> {" "} {request.status}</p>
                                 {request.status === "ACCEPTED" && (
                                     <>
@@ -112,15 +155,24 @@ function MyRequests({ user, dresses = [] }) {
                                 )}
 
                                 {request.status === "REJECTED" && (
-                                    <p>
-                                        Sorry, the donor has declined this request.
-                                    </p>
+                                    <>
+                                        <p>
+                                            Sorry, the donor has declined this request.
+                                        </p>
+
+                                        <button
+                                            className="delete-request-btn"
+                                            onClick={() => handleDeleteRequest(request.id)}
+                                        >
+                                            Delete Request
+                                        </button>
+                                    </>
                                 )}
                             </div>
                         );
                     })}
                 </div>
-              ) : null}
+            ) : null}
         </div>
     );
 }

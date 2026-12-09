@@ -7,6 +7,7 @@ public class DonationRequestResponse {
     private Long id;
     private Long donationId;
     private String itemName;
+    private String imageUrl;
     private Long requesterId;
     private String requesterName;
     private String status;
@@ -17,13 +18,14 @@ public class DonationRequestResponse {
     private String pickupDetails;
 
     public DonationRequestResponse(Long id, Long donationId, String itemName,
-                                   Long requesterId, String requesterName,
+                                   String imageUrl, Long requesterId, String requesterName,
                                    String status, LocalDateTime requestDate,
                                    LocalDateTime updatedTime, LocalDate pickupDate,
                                    String requesterNotes, String pickupDetails) {
         this.id = id;
         this.donationId = donationId;
         this.itemName = itemName;
+        this.imageUrl = imageUrl;
         this.requesterId = requesterId;
         this.requesterName = requesterName;
         this.status = status;
@@ -32,6 +34,10 @@ public class DonationRequestResponse {
         this.pickupDate = pickupDate;
         this.requesterNotes = requesterNotes;
         this.pickupDetails = pickupDetails;
+    }
+
+    public String getImageUrl() {
+        return imageUrl;
     }
 
     public Long getId() {

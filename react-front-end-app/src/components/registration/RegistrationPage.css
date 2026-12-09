@@ -90,9 +90,94 @@
   text-decoration: underline;
 }
 
+/* Tablet */
+@media (max-width: 768px) {
+  .registration-container {
+    margin: 40px 24px;
+    padding: 28px 24px;
+  }
+
+  .registration-container h2 {
+    font-size: 26px;
+    margin-bottom: 20px;
+  }
+
+  .registration-container label {
+    font-size: 18px;
+  }
+}
+
+/* Mobile */
 @media (max-width: 480px) {
   .registration-container {
-    margin: 30px 16px;
-    padding: 24px 20px;
+    margin: 24px 12px;
+    padding: 20px 16px;
+    border-radius: 10px;
+  }
+
+  .registration-container h2 {
+    font-size: 22px;
+    margin-bottom: 16px;
+  }
+
+  .registration-container label {
+    font-size: 16px;
+    margin-bottom: 8px;
+  }
+
+  .registration-container input[type="text"],
+  .registration-container input[type="email"],
+  .registration-container input[type="tel"],
+  .registration-container input[type="password"] {
+    padding: 10px 12px;
+    font-size: 0.95rem;
+  }
+
+  .register-button {
+    padding: 11px 0;
+    font-size: 1rem;
+  }
+
+  .registration-container p {
+    font-size: 0.95rem;
+    margin-top: 14px;
+  }
+}
+
+/* Reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  .registration-container input[type="text"],
+  .registration-container input[type="email"],
+  .registration-container input[type="tel"],
+  .registration-container input[type="password"],
+  .register-button {
+    transition: none;
+  }
+
+  .register-button:hover {
+    transform: none;
+  }
+}
+
+/* Print */
+@media print {
+  .registration-container {
+    margin: 16px auto;
+    box-shadow: none;
+    border: 1px solid #000000;
+    break-inside: avoid;
+  }
+
+  .registration-container h2,
+  .registration-container label,
+  .registration-container a {
+    color: #000000;
+  }
+
+  .register-button {
+    background-color: transparent;
+    color: #000000;
+    border: 1px solid #000000;
+    transform: none;
   }
 }

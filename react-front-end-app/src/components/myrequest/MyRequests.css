@@ -170,6 +170,46 @@
   }
 }
 
+/* Breakpoint 1: Tablets and smaller screens (768px and below) */
+@media (max-width: 768px) {
+  .my-request-container {
+    padding: 30px 15px;
+  }
+
+  .my-request-container h2 {
+    font-size: 1.75rem;
+    margin-bottom: 25px;
+  }
+
+  .my-request-container .browse-link-fallback,
+  .not-req p {
+    font-size: 21px;
+  }
+
+  .dress-container {
+    gap: 20px;
+  }
+
+  .dress-card img,
+  .dress-card > span:first-child {
+    height: 220px;
+  }
+
+  .dress-card h3 {
+    font-size: 19px;
+  }
+
+  .dress-card p,
+  .dress-card p strong {
+    font-size: 18px;
+  }
+
+  .dress-card p:last-child span {
+    font-size: 16px;
+    padding: 5px 10px;
+  }
+}
+
 /* Breakpoint 2: Mobile phones (480px and below) */
 @media (max-width: 480px) {
   .my-request-container {
@@ -181,8 +221,21 @@
     margin-bottom: 20px;
   }
 
+  #log-req {
+    font-size: 1rem;
+  }
+
+  .my-request-container .browse-link-fallback,
+  .not-req p {
+    font-size: 18px;
+  }
+
+  .not-req {
+    padding: 30px 15px;
+  }
+
   .dress-container {
-    grid-template-columns: 1fr; 
+    grid-template-columns: 1fr;
     gap: 15px;
   }
 
@@ -195,7 +248,73 @@
     height: 200px;
   }
 
-  .not-req {
-    padding: 30px 15px;
+  .dress-card h3 {
+    font-size: 18px;
+    margin-bottom: 12px;
+  }
+
+  .dress-card p,
+  .dress-card p strong {
+    font-size: 16px;
+  }
+
+  .dress-card p {
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+
+  .dress-card p:last-child span {
+    font-size: 15px;
+    padding: 4px 10px;
+    margin-left: 0;
+  }
+}
+
+/* Reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  .my-request-container .browse-link-fallback,
+  .dress-card {
+    transition: none;
+  }
+
+  .dress-card:hover {
+    transform: none;
+  }
+}
+
+/* Print */
+@media print {
+  .my-request-container {
+    padding: 0;
+  }
+
+  .my-request-container h2,
+  .my-request-container .browse-link-fallback,
+  .not-req p,
+  .dress-card h3,
+  .dress-card p strong {
+    color: #000000;
+  }
+
+  .dress-container {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 16px;
+  }
+
+  .dress-card {
+    box-shadow: none;
+    border: 1px solid #000000;
+    break-inside: avoid;
+  }
+
+  .dress-card:hover {
+    transform: none;
+    box-shadow: none;
+  }
+
+  .dress-card p:last-child span {
+    background-color: transparent;
+    color: #000000;
+    border: 1px solid #000000;
   }
 }
