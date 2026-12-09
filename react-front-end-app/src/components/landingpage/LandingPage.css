@@ -115,6 +115,15 @@
   max-width: none;     
 }
 
+.success-message {
+    color: green;
+    background-color: #e8f5e9;
+    padding: 12px;
+    text-align: center;
+    border-radius: 5px;
+    margin: 15px auto;
+}
+
 /*  Define the Keyframes (The movement instructions) */
 @keyframes dropDown {
   from { opacity: 0; transform: translateY(-40px); }
@@ -174,7 +183,6 @@
   animation: fadeIn 1s ease-in forwards;
   animation-delay: 1.2s;
 }
-
 /* Tablet */
 @media (max-width: 768px) {
   .recent-item {

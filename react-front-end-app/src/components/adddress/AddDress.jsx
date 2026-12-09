@@ -481,7 +481,7 @@ function AddDress({ onAddDress, onDeleteDress, onUpdateDress, user, dresses }) {
                                             onClick={() => handleRejectRequest(pendingRequest, dress)}
                                             style={{ backgroundColor: "#d9534f", color: "white" }}
                                         >
-                                            Reject
+                                            Decline
                                         </button>
                                     </div>
                                 ) : acceptedRequest ? (

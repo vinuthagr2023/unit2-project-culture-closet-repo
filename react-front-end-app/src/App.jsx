@@ -21,6 +21,8 @@ function App() {
   const [user, setUser] = useState(null); // tracks logged in username
   const [requestedDresses, setRequestedDresses] = useState([]);
 
+  const [requestError, setRequestError] = useState("");
+
   useEffect(() => {
     const fetchDresses = async () => {
       try {
@@ -82,6 +84,10 @@ function App() {
     fetchDresses();
   }, []);
 
+  useEffect(() => {
+    setRequestError(null);
+}, [user?.id]);
+
   const navigate = useNavigate();
   const location = useLocation();
 
@@ -116,6 +122,7 @@ function App() {
     const dressWithDonor = {
       ...newDress,
       donor: user?.fullName, // <-- Ensures the current user owns it!
+       donorId: user?.id,
       isRequested: false
     };
 
@@ -123,181 +130,192 @@ function App() {
   };
 
   // Handler function to create a donation request
-  const handleRequestDress = async (dressId, currentUser) => {
+  
+const handleRequestDress = async (dressId, currentUser) => {
     try {
-      if (!currentUser) {
-        alert("Please log in first to request a dress.");
-        return false;
-      }
+        setRequestError(null);
 
-      const selectedDress = dressList.find(
-        (dress) => String(dress.id) === String(dressId)
-      );
-
-      if (
-        String(selectedDress?.donorId) === String(currentUser.id)
-      ) {
-        alert(
-          "You cannot request your own donation. Please browse dresses donated by other users."
-        );
-        return false;
-      }
-      const response = await fetch("http://localhost:8080/requests", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          donationId: dressId,
-          requesterId: currentUser.id,
-          requesterNotes: "",
-        }),
-      });
-
-      if (!response.ok) {
-        const errorMessage = await response.text();
-        throw new Error(errorMessage || "Unable to request this dress.");
-      }
-
-      const targetDress = dressList.find(
-        (dress) => String(dress.id) === String(dressId)
-      );
-
-      setDressList((prevDresses) =>
-        prevDresses.map((dress) =>
-          dress.id === dressId
-            ? {
-              ...dress,
-              isRequested: true,
-              available: false,
-              status: "Pending Pickup",
-              requestedBy: currentUser.fullName,
-            }
-            : dress
-        )
-      );
-
-      if (targetDress) {
-        setRequestedDresses((prevRequests) => [
-          ...prevRequests,
-          {
-            ...targetDress,
-            status: "Pending Pickup",
-            requestedBy: currentUser.fullName,
-          },
-        ]);
-      }
-
-      return true;
-
-    } catch (error) {
-      console.error("Error requesting dress:", error);
-      alert(error.message || "Unable to request this dress.");
-      return false;
-    }
-  };
-
-
-
-  const handleDeleteDress = async (idToDelete) => {
-    try {
-      const response = await fetch(
-        `http://localhost:8080/donations/${idToDelete}`,
-        {
-          method: "DELETE"
+        if (!currentUser) {
+            return false;
         }
-      );
 
-      if (!response.ok) {
-        throw new Error("Failed to delete donation");
-      }
+        const selectedDress = dressList.find(
+            (dress) => String(dress.id) === String(dressId)
+        );
 
-      // Remove archived donation from the active donation list
-      setDressList((prevList) =>
-        prevList.filter(
-          (dress) => String(dress.id) !== String(idToDelete)
-        )
-      );
+        // Prevent users from requesting their own donations
+        if (String(selectedDress?.donorId) === String(currentUser.id)) {
+            setRequestError({
+                dressId: dressId,
+                message: "You cannot request your own donation. Please browse dresses donated by other users."
+            });
+            return false;
+        }
+
+        // Create donation request
+        const response = await fetch("http://localhost:8080/requests", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+            },
+            body: JSON.stringify({
+                donationId: dressId,
+                requesterId: currentUser.id,
+                requesterNotes: "",
+            }),
+        });
+
+        if (!response.ok) {
+            const errorMessage = await response.text();
+            throw new Error(errorMessage || "Unable to request this dress.");
+        }
+
+        const targetDress = dressList.find(
+            (dress) => String(dress.id) === String(dressId)
+        );
+
+        setDressList((prevDresses) =>
+            prevDresses.map((dress) =>
+                String(dress.id) === String(dressId)
+                    ? {
+                        ...dress,
+                        isRequested: true,
+                        available: false,
+                        status: "Pending Pickup",
+                        requestedBy: currentUser.fullName,
+                    }
+                    : dress
+            )
+        );
+
+        if (targetDress) {
+            setRequestedDresses((prevRequests) => [
+                ...prevRequests,
+                {
+                    ...targetDress,
+                    status: "Pending Pickup",
+                    requestedBy: currentUser.fullName,
+                },
+            ]);
+        }
+
+        return true;
+
     } catch (error) {
-      console.error("Error deleting dress:", error);
-      alert("Unable to delete dress. Please try again.");
-    }
-  };
+        console.error("Error requesting dress:", error);
 
-  const handleUpdateDressStatus = (id, updates) => {
+        setRequestError({
+            dressId: dressId,
+            message: error.message || "Unable to request this dress."
+        });
+
+        return false;
+    }
+};
+
+
+
+
+const handleDeleteDress = async (idToDelete) => {
+  try {
+    const response = await fetch(
+      `http://localhost:8080/donations/${idToDelete}`,
+      {
+        method: "DELETE"
+      }
+    );
+
+    if (!response.ok) {
+      throw new Error("Failed to delete donation");
+    }
+
+    // Remove archived donation from the active donation list
     setDressList((prevList) =>
-      prevList.map((dress) =>
-        String(dress.id) === String(id)
-          ? { ...dress, ...updates }
-          : dress
+      prevList.filter(
+        (dress) => String(dress.id) !== String(idToDelete)
       )
     );
-  };
-  return (
-    <div className='app-container'>
-      <Header
-        isLoggedIn={isLoggedIn}
-        user={user}
-        onLogout={handleLogout}
-      />
+  } catch (error) {
+    console.error("Error deleting dress:", error);
+    alert("Unable to delete dress. Please try again.");
+  }
+};
 
-      <main>
-        <Routes>
-          <Route path="/" element={<LandingPage isLoggedIn={isLoggedIn} username={user} />} />
-          <Route path="/about" element={<AboutPage />} />
-          <Route path="/login" element={isLoggedIn ? (
+const handleUpdateDressStatus = (id, updates) => {
+  setDressList((prevList) =>
+    prevList.map((dress) =>
+      String(dress.id) === String(id)
+        ? { ...dress, ...updates }
+        : dress
+    )
+  );
+};
+return (
+  <div className='app-container'>
+    <Header
+      isLoggedIn={isLoggedIn}
+      user={user}
+      onLogout={handleLogout}
+    />
+
+    <main>
+      <Routes>
+        <Route path="/" element={<LandingPage isLoggedIn={isLoggedIn} username={user} />} />
+        <Route path="/about" element={<AboutPage />} />
+        <Route path="/login" element={isLoggedIn ? (
+          <Navigate to="/" replace />
+        ) : (
+          <LoginPage onLogin={handleLogin} />
+        )
+        } />
+        <Route
+          path="/register"
+          element={isLoggedIn ? (
             <Navigate to="/" replace />
           ) : (
-            <LoginPage onLogin={handleLogin} />
-          )
-          } />
-          <Route
-            path="/register"
-            element={isLoggedIn ? (
-              <Navigate to="/" replace />
-            ) : (
-              <RegistrationPage onRegister={handleLogin} />
-            )}
-          />
-          <Route path='/recent-dresses' element={<RecentDresses dresses={dressList} />} />
-          <Route
-            path="/add-dress"
-            element={isLoggedIn ? (
-              <AddDress
-                onAddDress={handleAddDress}
-                user={user}
-                onDeleteDress={handleDeleteDress}
-                dresses={dressList}
-                onUpdateDress={handleUpdateDressStatus}
-              />
-            ) : (
-              <Navigate to="/" replace />
-            )}
-          />
+            <RegistrationPage onRegister={handleLogin} />
+          )}
+        />
+        <Route path='/recent-dresses' element={<RecentDresses dresses={dressList} />} />
+        <Route
+          path="/add-dress"
+          element={isLoggedIn ? (
+            <AddDress
+              onAddDress={handleAddDress}
+              user={user}
+              onDeleteDress={handleDeleteDress}
+              dresses={dressList}
+              onUpdateDress={handleUpdateDressStatus}
+            />
+          ) : (
+            <Navigate to="/" replace />
+          )}
+        />
 
-          <Route path="/browse-dresses"
-            element={<BrowseDresses dresses={dressList} user={user}
-              requestedDresses={requestedDresses}
-              onRequestDress={handleRequestDress}
-            />} />
-          <Route
-            path="/my-requests"
-            element={<MyRequests requestedDresses={requestedDresses} user={user} dresses={dressList} />}
-          />
-          <Route
-            path="/my-requests"
-            element={<MyRequests user={user} dresses={dressList} />}
-          />
-        </Routes>
+        <Route path="/browse-dresses"
+          element={<BrowseDresses dresses={dressList} user={user}
+            requestedDresses={requestedDresses}
+            onRequestDress={handleRequestDress}
+            requestError={requestError}
+          />} />
+        <Route
+          path="/my-requests"
+          element={<MyRequests requestedDresses={requestedDresses} user={user} dresses={dressList} />}
+        />
+        <Route
+          path="/my-requests"
+          element={<MyRequests user={user} dresses={dressList} />}
+        />
+      </Routes>
 
 
-      </main>
+    </main>
 
-      <Footer />
+    <Footer />
 
-    </div>
+  </div>
 
-  )
-}
+)
+  }
 
 export default App

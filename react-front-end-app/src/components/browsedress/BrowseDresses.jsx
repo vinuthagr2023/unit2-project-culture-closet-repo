@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import Button from "../button/Button";
 import "./BrowseDresses.css";
 
-function BrowseDresses({ dresses = [], user, requestedDresses = [], onRequestDress }) {
+function BrowseDresses({ dresses = [], user, requestedDresses = [], onRequestDress, requestError }) {
     const isLoggedIn = Boolean(user);
 
     const [searchTerm, setSearchTerm] = useState("");
@@ -20,7 +20,7 @@ function BrowseDresses({ dresses = [], user, requestedDresses = [], onRequestDre
         }
     }, [user]);
 
-    const handleRequestClick = (dress) => {
+    const handleRequestClick = async (dress) => {
         // Optional check: ensure user is logged in
         if (!user) {
             setSuccessMessage("");
@@ -28,15 +28,22 @@ function BrowseDresses({ dresses = [], user, requestedDresses = [], onRequestDre
             return;
         }
         setLoginWarning("");
-        setRequestedIds((prev) => [...prev, dress.id]);
 
-        // Call parent handler if passed
-        if (typeof onRequestDress === "function") {
-            onRequestDress(dress.id, user);
+         if (typeof onRequestDress === "function") {
+        const success = await onRequestDress(dress.id, user);
+
+        if (success) {
+            setRequestedIds((prev) => [...prev, dress.id]);
+
+            setSuccessMessage({
+                dressId: dress.id,
+                message: `Request sent for: ${dress.itemName || dress.name || "this dress"}`
+            });
+        } else {
+            setSuccessMessage(null);
         }
-
-        setSuccessMessage(`Request sent for: ${dress.itemName || dress.name || "this dress"}`);
-    };
+    }
+};
 
 
     const safeDresses = Array.isArray(dresses) ? dresses : [];
@@ -72,13 +79,6 @@ function BrowseDresses({ dresses = [], user, requestedDresses = [], onRequestDre
                     >
                         Click here for Login
                     </Link>
-                </div>
-            )}
-
-            {/* Render Success Notification Banner */}
-            {successMessage && (
-                <div className="success-banner">
-                    {successMessage}
                 </div>
             )}
 
@@ -145,34 +145,41 @@ function BrowseDresses({ dresses = [], user, requestedDresses = [], onRequestDre
                                         ❌ Not Available
                                     </div>
                                 ) : dress.isClaimed ? (
-                                <div style={{ color: "#d9534f", fontWeight: "bold", margin: "10px 0" }}>
-                                    🔒 Claimed / Not Available
-                                </div>
+                                    <div style={{ color: "#d9534f", fontWeight: "bold", margin: "10px 0" }}>
+                                        🔒 Claimed / Not Available
+                                    </div>
 
 
                                 ) : isRequested || dress.isRequested || dress.status === "Pending Pickup" ? (
 
-                                <div style={{ color: "#ffc107", fontWeight: "bold", margin: "10px 0" }}>
-                                    ⏳ Pending Request
-                                </div>
-                                ) : (
-                                <div style={{ margin: "10px 0" }}>
-                                    <div style={{ color: "#28a745", fontWeight: "bold", marginBottom: "8px" }}>
-                                        ✔ Available
+                                    <div style={{ color: "#ffc107", fontWeight: "bold", margin: "10px 0" }}>
+                                        ⏳ Pending Request
                                     </div>
-                                    {isLoggedIn ? (
-                                        <Button
-                                            type="button"
-                                            onClick={() => handleRequestClick(dress)}
-                                        >
-                                            Request Dress
-                                        </Button>
-                                    ) : (
-                                        <Link to="/login" className="login-link">
-                                            Login to Request
-                                        </Link>
-                                    )}
-                                </div>
+                                ) : (
+                                    <div style={{ margin: "10px 0" }}>
+                                        <div style={{ color: "#28a745", fontWeight: "bold", marginBottom: "8px" }}>
+                                            ✔ Available
+                                        </div>
+                                        {isLoggedIn ? (
+                                            <>
+                                                <Button
+                                                    type="button"
+                                                    onClick={() => handleRequestClick(dress)}
+                                                >
+                                                    Request Dress
+                                                </Button>
+                                                {requestError?.dressId === dress.id ? (
+                                                    <p className="error-message">{requestError.message}</p>
+                                                ) : successMessage?.dressId === dress.id ? (
+                                                    <p className="success-message">{successMessage.message}</p>
+                                                ) : null}
+                                            </>
+                                        ) : (
+                                            <Link to="/login" className="login-link">
+                                                Login to Request
+                                            </Link>
+                                        )}
+                                    </div>
                                 )}
 
                             </div>

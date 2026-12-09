@@ -1,11 +1,29 @@
-import React, { useState } from "react";
+import { useLocation } from "react-router-dom";
+import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import "./LandingPage.css";
 
 function LandingPage({ isLoggedIn = false, username = "" }) {
 
-      return (
+    const location = useLocation();
+    const [loginMessage, setLoginMessage] = useState(location.state?.loginSuccess || "");
+
+    useEffect(() => {
+        if (loginMessage) {
+            const timer = setTimeout(() => {
+                setLoginMessage("");
+            }, 4000);
+
+            return () => clearTimeout(timer);
+        }
+    }, [loginMessage]);
+    return (
         <div>
+            {loginMessage && (
+                <p className="success-message">
+                    {loginMessage}
+                </p>
+            )}
             <section>
                 <div className="slogan">
                     <h2>----- Share your heritage ------ </h2>

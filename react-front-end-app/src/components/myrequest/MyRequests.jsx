@@ -9,6 +9,8 @@ function MyRequests({ user, dresses = [] }) {
     const [error, setError] = useState("");
     const [successMessage, setSuccessMessage] = useState("");
 
+    const [confirmDeleteId, setConfirmDeleteId] = useState(null);
+
     useEffect(() => {
         if (!user?.id) {
             setMyRequests([]);
@@ -43,11 +45,6 @@ function MyRequests({ user, dresses = [] }) {
 
 
     const handleDeleteRequest = async (requestId) => {
-        const confirmDelete = window.confirm(
-            "Are you sure you want to delete this rejected request?"
-        );
-
-        if (!confirmDelete) return;
 
         try {
             const response = await fetch(
@@ -61,6 +58,8 @@ function MyRequests({ user, dresses = [] }) {
                 throw new Error(await response.text());
             }
 
+            // Remove confirmation message after successful deletion
+            setConfirmDeleteId(null);
             // Remove the deleted request from the page
             setMyRequests((prevRequests) =>
                 prevRequests.filter(
@@ -77,6 +76,44 @@ function MyRequests({ user, dresses = [] }) {
         }
     };
 
+    const handleMarkAsReceived = async (requestId) => {
+        try {
+            setError("");
+
+            const response = await fetch(
+                `http://localhost:8080/requests/${requestId}/complete?requesterId=${user.id}`,
+                {
+                    method: "PUT"
+                }
+            );
+
+            if (!response.ok) {
+                throw new Error(await response.text());
+            }
+
+            // Remove completed request from the active list
+            setMyRequests((prevRequests) =>
+                prevRequests.map((request) =>
+                    request.id === requestId
+                        ? { ...request, status: "COMPLETED" }
+                        : request
+                )
+            );
+            setSuccessMessage("Dress marked as received successfully!");
+
+        } catch (error) {
+            console.error("Error completing request:", error);
+            setError(error.message || "Unable to mark dress as received.");
+        }
+    };
+
+    const handleRemoveCompletedRequest = (requestId) => {
+        setMyRequests((prevRequests) =>
+            prevRequests.filter(
+                (request) => request.id !== requestId
+            )
+        );
+    };
     if (!user) {
         return (
             <div className="my-request-container">
@@ -147,11 +184,65 @@ function MyRequests({ user, dresses = [] }) {
                                             <strong>Pickup Details:</strong>{" "}
                                             {request.pickupDetails || "Not provided"}
                                         </p>
+
+                                        <button
+                                            className="received-btn"
+                                            onClick={() => handleMarkAsReceived(request.id)}
+                                        >
+                                            Mark as Received
+                                        </button>
                                     </>
+                                )}
+
+                                {request.status === "COMPLETED" && (
+                                    <button
+                                        type="button"
+                                        className="delete-request-btn"
+                                        onClick={() => handleRemoveCompletedRequest(request.id)}
+                                    >
+                                        Remove from My Requests
+                                    </button>
                                 )}
 
                                 {request.status === "PENDING" && (
                                     <p>Waiting for the donor to respond.</p>
+                                )}
+
+                                {request.status === "DONATION_REMOVED" && (
+                                    <>
+                                        <div className="donation-removed-message">
+                                            <p>
+                                                This donation is no longer available because the donor removed it.
+                                            </p>
+                                        </div>
+
+                                        {confirmDeleteId === request.id ? (
+                                            <div className="delete-confirmation">
+                                                <p>Are you sure you want to delete this request?</p>
+
+                                                <button
+                                                    className="delete-request-btn"
+                                                    onClick={() => handleDeleteRequest(request.id)}
+                                                >
+                                                    Yes, Delete
+                                                </button>
+
+                                                <button
+                                                    type="button"
+                                                    onClick={() => setConfirmDeleteId(null)}
+                                                >
+                                                    Cancel
+                                                </button>
+                                            </div>
+                                        ) : (
+                                            <button
+                                                className="delete-request-btn"
+                                                onClick={() => setConfirmDeleteId(request.id)}
+                                            >
+                                                Delete Request
+                                            </button>
+                                        )}
+                                    </>
                                 )}
 
                                 {request.status === "REJECTED" && (
@@ -160,12 +251,32 @@ function MyRequests({ user, dresses = [] }) {
                                             Sorry, the donor has declined this request.
                                         </p>
 
-                                        <button
-                                            className="delete-request-btn"
-                                            onClick={() => handleDeleteRequest(request.id)}
-                                        >
-                                            Delete Request
-                                        </button>
+                                        {confirmDeleteId === request.id ? (
+                                            <div className="delete-confirmation">
+                                                <p>Are you sure you want to delete this rejected request?</p>
+
+                                                <button
+                                                    className="delete-request-btn"
+                                                    onClick={() => handleDeleteRequest(request.id)}
+                                                >
+                                                    Yes, Delete
+                                                </button>
+
+                                                <button
+                                                    type="button"
+                                                    onClick={() => setConfirmDeleteId(null)}
+                                                >
+                                                    Cancel
+                                                </button>
+                                            </div>
+                                        ) : (
+                                            <button
+                                                className="delete-request-btn"
+                                                onClick={() => setConfirmDeleteId(request.id)}
+                                            >
+                                                Delete Request
+                                            </button>
+                                        )}
                                     </>
                                 )}
                             </div>

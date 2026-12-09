@@ -2,8 +2,10 @@ package com.example.unit2_project_culture_closet.controllers;
 
 import com.example.unit2_project_culture_closet.dto.DonationResponse;
 import com.example.unit2_project_culture_closet.models.Donation;
+import com.example.unit2_project_culture_closet.models.DonationRequest;
 import com.example.unit2_project_culture_closet.models.User;
 import com.example.unit2_project_culture_closet.repositories.DonationRepository;
+import com.example.unit2_project_culture_closet.repositories.DonationRequestRepository;
 import com.example.unit2_project_culture_closet.repositories.UserRepository;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -13,6 +15,7 @@ import org.springframework.web.multipart.MultipartFile;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.UUID;
 
@@ -22,11 +25,14 @@ public class DonationController {
 
     private final DonationRepository donationRepository;
     private final UserRepository userRepository;
+    private final DonationRequestRepository donationRequestRepository;
 
     public DonationController(DonationRepository donationRepository,
-                              UserRepository userRepository) {
+                              UserRepository userRepository,
+                              DonationRequestRepository donationRequestRepository) {
         this.donationRepository = donationRepository;
         this.userRepository = userRepository;
+        this.donationRequestRepository = donationRequestRepository;
     }
 
 
@@ -133,8 +139,6 @@ public class DonationController {
         return new ResponseEntity<>(response, HttpStatus.OK);
     }
 
-
-
     @DeleteMapping("/{id}")
     public ResponseEntity<String> deleteDressById(@PathVariable Long id) {
 
@@ -144,9 +148,25 @@ public class DonationController {
             return new ResponseEntity<>("Donation not found", HttpStatus.NOT_FOUND);
         }
 
+        // Cancel pending requests for this donation
+        List<DonationRequest> requests =
+                donationRequestRepository.findByDonation_Id(id);
+
+        for (DonationRequest request : requests) {
+            if ("PENDING".equalsIgnoreCase(request.getStatus())) {
+                request.setStatus("DONATION_REMOVED");
+                request.setUpdatedTime(LocalDateTime.now());
+            }
+        }
+
+        donationRequestRepository.saveAll(requests);
+
+        // Archive the donation
         existingDonation.setArchived(true);
         donationRepository.save(existingDonation);
 
         return new ResponseEntity<>("Donation archived successfully", HttpStatus.OK);
     }
+
+
 }

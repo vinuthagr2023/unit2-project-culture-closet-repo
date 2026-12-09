@@ -62,8 +62,9 @@ function LoginPage({ onLogin }) {
                 onLogin(responseData);
             }
 
-            alert("Login successful! Welcome back.");
-            navigate("/");
+            navigate("/", {
+                state: { loginSuccess: "Logged in successfully! Welcome back." }
+            });
         } catch (error) {
             console.error("Login error:", error);
             alert("Unable to connect to the server. Please make sure the backend is running.");
