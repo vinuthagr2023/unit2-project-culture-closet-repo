@@ -267,3 +267,37 @@
     display: none;
   }
 }
+/* Compact desktop header */
+@media (min-width: 769px) {
+    .header-brand .title {
+        font-size: 32px;
+    }
+
+    .header-brand .logo {
+        font-size: 16px;
+    }
+
+    .nav {
+        margin-top: 5px;
+        margin-bottom: 5px;
+        gap: 10px;
+    }
+
+    .nav a {
+        font-size: 17px;
+        padding: 4px 8px;
+    }
+
+    .user-session {
+        padding: 4px 12px;
+        gap: 10px;
+    }
+
+    .user-session span {
+        font-size: 19px;
+    }
+
+    .user-session strong {
+        font-size: 17px;
+    }
+}

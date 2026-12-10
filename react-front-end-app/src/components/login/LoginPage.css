@@ -161,3 +161,22 @@
     transform: none;
   }
 }
+
+/* Fit login page on desktop screen */
+@media (min-width: 769px) {
+    .login-container {
+        margin: 15px auto;
+        padding: 24px 32px;
+    }
+
+    .login-container h2 {
+        margin-bottom: 16px;
+    }
+
+    .login-container label {
+        margin-bottom: 4px;
+    }
+    .login-container form p {
+        margin: 6px 0 0;
+    }
+}

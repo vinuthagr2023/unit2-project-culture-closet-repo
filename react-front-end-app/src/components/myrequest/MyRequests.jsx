@@ -107,12 +107,29 @@ function MyRequests({ user, dresses = [] }) {
         }
     };
 
-    const handleRemoveCompletedRequest = (requestId) => {
-        setMyRequests((prevRequests) =>
-            prevRequests.filter(
-                (request) => request.id !== requestId
-            )
-        );
+    const handleRemoveCompletedRequest = async (requestId) => {
+        try {
+            const response = await fetch(
+                `http://localhost:8080/requests/${requestId}/hide?requesterId=${user.id}`,
+                {
+                    method: "PUT"
+                }
+            );
+
+            if (!response.ok) {
+                throw new Error("Unable to remove completed request.");
+            }
+
+            setMyRequests((prevRequests) =>
+                prevRequests.filter(
+                    (request) => request.id !== requestId
+                )
+            );
+
+        } catch (error) {
+            console.error("Error removing request:", error);
+            setError(error.message);
+        }
     };
     if (!user) {
         return (

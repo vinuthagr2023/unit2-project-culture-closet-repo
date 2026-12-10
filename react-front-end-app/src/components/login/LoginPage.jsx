@@ -87,13 +87,13 @@ function LoginPage({ onLogin }) {
                     <input type="email" name="email" value={formData.email} onChange={handleChange}
                         placeholder="Enter your email" title="example: name@example.com"
                         required />
-                </label><br />
+                </label>
 
                 <label> password:
                     <input type="password" name="password" value={formData.password} onChange={handleChange}
                         placeholder="Enter your password"
                         required />
-                </label><br />
+                </label>
 
                 <button type="submit" className="Dlogin-button">
                     Login

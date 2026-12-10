@@ -8,4 +8,5 @@ import java.util.List;
 
 public interface DonationRequestRepository extends JpaRepository<DonationRequest,Long> {
     List<DonationRequest> findByDonation_Id(Long donationId);
+    List<DonationRequest> findByRequester_IdAndHiddenByRequesterFalse(Long requesterId);
 }

@@ -277,11 +277,8 @@ public class DonationRequestController {
             @PathVariable Long requesterId) {
 
         // Find requests made by this requester
-        List<DonationRequest> requests = donationRequestRepository.findAll()
-                .stream()
-                .filter(request ->
-                        request.getRequester().getId().equals(requesterId))
-                .toList();
+        List<DonationRequest> requests =
+                donationRequestRepository.findByRequester_IdAndHiddenByRequesterFalse(requesterId);
 
         // Convert entities into response DTOs
         List<DonationRequestResponse> response = requests.stream()
@@ -338,6 +335,35 @@ public class DonationRequestController {
         return new ResponseEntity<>(response, HttpStatus.OK);
     }
 
+    @PutMapping("/{id}/hide")
+    public ResponseEntity<String> hideCompletedRequest(
+            @PathVariable Long id,
+            @RequestParam Long requesterId) {
+
+        DonationRequest request = donationRequestRepository.findById(id)
+                .orElse(null);
+
+        if (request == null) {
+            return ResponseEntity.notFound().build();
+        }
+
+        // Make sure this request belongs to the requester
+        if (!request.getRequester().getId().equals(requesterId)) {
+            return ResponseEntity.status(HttpStatus.FORBIDDEN)
+                    .body("You cannot remove another user's request.");
+        }
+
+        // Only completed requests can be hidden
+        if (!"COMPLETED".equalsIgnoreCase(request.getStatus())) {
+            return ResponseEntity.badRequest()
+                    .body("Only completed requests can be removed.");
+        }
+
+        request.setHiddenByRequester(true);
+        donationRequestRepository.save(request);
+
+        return ResponseEntity.ok("Request removed from My Requests.");
+    }
 // Allow a requester to delete only their own rejected request
 @DeleteMapping("/{id}")
 public ResponseEntity<String> deleteRejectedRequest( @PathVariable Long id,

@@ -18,7 +18,7 @@ function LandingPage({ isLoggedIn = false, username = "" }) {
         }
     }, [loginMessage]);
     return (
-        <div>
+        <div className="landing-page">
             {loginMessage && (
                 <p className="success-message">
                     {loginMessage}
@@ -36,7 +36,7 @@ function LandingPage({ isLoggedIn = false, username = "" }) {
                     <Link to={isLoggedIn ? "/browse-dresses" : "/login"} className="find">
                         Find and Request Dress
                     </Link>
-                </div><br></br>
+                </div>
 
                 <div className="images">
 
@@ -44,10 +44,10 @@ function LandingPage({ isLoggedIn = false, username = "" }) {
                     <img src="closet.jpg" alt="closet" />
                     <img src="closet_dress2.jpg" alt="closet_dress2" />
 
-                </div><br></br>
+                </div>
             </section>
             <div>
-                <p className="connect-family">Connect families to pass down and share traditional children cloths</p><br />
+                <p className="connect-family">Connect families to pass down and share traditional children cloths</p>
             </div>
 
         </div>

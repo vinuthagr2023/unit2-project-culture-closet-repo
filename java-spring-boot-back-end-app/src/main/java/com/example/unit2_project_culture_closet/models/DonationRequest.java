@@ -27,8 +27,17 @@ public class DonationRequest {
     private LocalDate pickupDate;
     private String requesterNotes;
     private String pickupDetails;
+    private boolean hiddenByRequester = false;
 
     public DonationRequest() {
+    }
+
+    public boolean isHiddenByRequester() {
+        return hiddenByRequester;
+    }
+
+    public void setHiddenByRequester(boolean hiddenByRequester) {
+        this.hiddenByRequester = hiddenByRequester;
     }
 
     public String getRequesterNotes() {
