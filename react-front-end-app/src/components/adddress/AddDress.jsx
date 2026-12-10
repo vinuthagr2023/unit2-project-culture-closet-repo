@@ -537,6 +537,7 @@ function AddDress({ onAddDress, onDeleteDress, onUpdateDress, user, dresses }) {
                                                 <input
                                                     type="date"
                                                     value={pickupDate}
+                                                     min={new Date().toLocaleDateString("en-CA")}
                                                     onChange={(e) => setPickupDate(e.target.value)}
                                                     required
                                                 />
