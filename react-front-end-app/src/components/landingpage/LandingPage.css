@@ -1,0 +1,330 @@
+.recentItem {
+    display: flex;
+    justify-content: flex-end;
+    margin-bottom: 15px;
+}
+
+.recent-item {
+
+    color: #1b5e20;
+    font-weight: 600;
+    font-size: large;
+    text-decoration: none;
+    margin-right: 20px;
+    margin-top: 10px;
+}
+
+.recent-item:hover {
+    color: #3a16dd;
+    font-weight: bold;
+}
+
+
+
+.slogan {
+  text-align: center;
+  margin: 5px 0;
+}
+
+.slogan h2 {
+  font-size: 2.5rem;
+  color: #8528db;
+  font-weight: 700;
+  margin: 0;
+}
+
+.categeries {
+  display: flex;
+  justify-content: center;
+  gap: 15px;
+    flex-wrap: wrap;
+    margin: 5px 0;
+}
+
+.donate,
+.find {
+  display: block;
+  width: 320px;           
+  padding: 18px 36px;     
+  font-size: 1.25rem;     
+  border-radius: 8px;     
+  font-weight: 700;
+  text-decoration: none;
+  text-align: center;
+  box-sizing: border-box;
+}
+
+.donate {
+  background-color: #2dda5b;
+  color:black;
+  font-size: 25px;
+}
+
+.donate:hover {
+  background-color: #218838;
+  transform: translateY(-2px);
+  box-shadow: 0 4px 8px rgba(40, 167, 69, 0.25);
+}
+
+.find {
+  background-color: #007bff;
+  color:black;
+  font-size: 25px;
+  white-space: nowrap;
+}
+
+.find:hover {
+  background-color: #0069d9;
+  transform: translateY(-2px);
+  box-shadow: 0 4px 8px rgba(0, 123, 255, 0.25);
+}
+
+.images {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 15px;
+  flex-wrap: wrap;
+  margin-top: 5px;
+}
+
+.images img {
+  width: 280px;
+  height: 280px;
+  object-fit: cover;
+  border-radius: 8px;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.12);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.images img:hover {
+  transform: scale(1.03);
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.18);
+}
+
+.connect-family {
+  text-align: center;
+    font-size: 20px;
+    font-weight: bold;
+    margin: 8px auto; 
+}
+
+.success-message {
+    color: green;
+    background-color: #e8f5e9;
+    padding: 12px;
+    text-align: center;
+    border-radius: 5px;
+    margin: 15px auto;
+}
+
+/*  Define the Keyframes (The movement instructions) */
+@keyframes dropDown {
+  from { opacity: 0; transform: translateY(-40px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes popUp {
+  from { opacity: 0; transform: scale(0.8) translateY(30px); }
+  to { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+/* Apply animations to existing classes */
+
+
+.slogan {
+  animation: dropDown 0.8s cubic-bezier(0.25, 1, 0.5, 1) forwards;
+}
+
+
+.donate {
+  opacity: 0; 
+  animation: popUp 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+  animation-delay: 0.3s; 
+}
+
+.find {
+  opacity: 0;
+  animation: popUp 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+  animation-delay: 0.5s; 
+}
+
+/* Images pop up one by one */
+.images img {
+  opacity: 0;
+  animation: popUp 0.7s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+}
+
+/* Stagger the images so they load in a wave from left to right */
+.images img:nth-child(1) {
+  animation-delay: 0.6s;
+}
+.images img:nth-child(2) {
+  animation-delay: 0.8s;
+}
+.images img:nth-child(3) {
+  animation-delay: 1.0s;
+}
+
+/* The family text gently fades in last */
+.connect-family {
+  opacity: 0;
+  animation: fadeIn 1s ease-in forwards;
+  animation-delay: 1.2s;
+}
+/* Tablet */
+@media (max-width: 768px) {
+  .recent-item {
+    margin-right: 12px;
+    font-size: 1rem;
+  }
+
+  .slogan h2 {
+    font-size: 2rem;
+  }
+
+  .donate,
+  .find {
+    width: 260px;
+    padding: 14px 24px;
+    font-size: 20px;
+  }
+
+  .images {
+    gap: 14px;
+  }
+
+  .images img {
+    width: 220px;
+    height: 220px;
+  }
+
+  .connect-family {
+    font-size: 20px;
+    white-space: normal;
+    padding: 0 12px;
+  }
+}
+
+/* Mobile */
+@media (max-width: 480px) {
+  .recentItem {
+    justify-content: center;
+    margin-bottom: 10px;
+  }
+
+  .recent-item {
+    margin-right: 0;
+    margin-top: 8px;
+    font-size: 0.95rem;
+  }
+
+  .slogan h2 {
+    font-size: 1.55rem;
+  }
+
+  .categeries {
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .donate,
+  .find {
+    width: 100%;
+    max-width: 320px;
+    padding: 12px 18px;
+    font-size: 18px;
+    white-space: normal;
+  }
+
+  .images {
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .images img {
+    width: 100%;
+    max-width: 320px;
+    height: auto;
+    aspect-ratio: 1 / 1;
+  }
+
+  .connect-family {
+    font-size: 17px;
+    white-space: normal;
+    padding: 0 10px;
+  }
+}
+
+/* Reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  .slogan,
+  .donate,
+  .find,
+  .images img,
+  .connect-family {
+    animation: none;
+    opacity: 1;
+    transform: none;
+  }
+
+  .donate:hover,
+  .find:hover,
+  .images img:hover {
+    transform: none;
+  }
+
+  .images img {
+    transition: none;
+  }
+}
+
+/* Print */
+@media print {
+  .slogan,
+  .donate,
+  .find,
+  .images img,
+  .connect-family {
+    animation: none;
+    opacity: 1;
+    transform: none;
+    box-shadow: none;
+  }
+
+  .images img {
+    break-inside: avoid;
+  }
+}
+
+/* Fit landing page into desktop screen */
+@media (min-width: 769px) {
+    .slogan h2 {
+        font-size: 2rem;
+    }
+
+   .images img {
+    width: 200px;
+    height: 200px;
+}
+
+    .connect-family {
+        font-size: 20px;
+        margin: 8px auto;
+    }
+
+    .categeries {
+        margin: 10px 0;
+    }
+
+    .images {
+        margin-top: 10px;
+    }
+}
+

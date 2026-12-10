@@ -1,0 +1,368 @@
+/* MyRequests.css */
+
+
+.my-request-container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 40px 20px;
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  color: #333;
+}
+
+
+.my-request-container h2 {
+  text-decoration: underline;
+  text-align: center;
+  font-size: 30px;
+  margin-bottom: 30px;
+  color: #048b3a;
+}
+
+/* Logged out state */
+#log-req {
+  text-align: center;
+  font-size: 1.1rem;
+  color: #666;
+  margin-bottom: 15px;
+}
+
+.my-request-container .browse-link-fallback {
+  display: block;
+  text-align: center;
+  color: #0d6efd;
+  text-decoration: underline ;
+  font-weight: bold;
+  font-size: 25px;
+  transition: color 0.3s ease;
+}
+
+.my-request-container .browse-link-fallback:hover {
+  color: #08751a;
+  text-decoration: underline; 
+}
+
+/* No requests empty state */
+.not-req {
+  text-align: center;
+  background-color: #f8f9fa;
+  padding: 40px 20px;
+  border-radius: 8px;
+  border: 1px dashed #ced4da;
+}
+
+.not-req p {
+  font-size: 25px;
+  color: #e4420c;
+  margin-bottom: 15px;
+  text-decoration: none;
+
+}
+
+/* Grid layout for dress cards */
+.dress-container {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 25px;
+  margin-top: 20px;
+}
+
+/* Individual Dress Card */
+.dress-card {
+  background: #ffffff;
+  border-radius: 12px;
+  padding: 20px;
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+  border: 1px solid #eaeaea;
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+  display: flex;
+  flex-direction: column;
+}
+
+.dress-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 8px 15px rgba(0, 0, 0, 0.1);
+}
+
+/* Image styling */
+.dress-card img {
+  width: 100%;
+  height: auto;
+  object-fit: cover;
+  border-radius: 8px;
+  margin-bottom: 15px;
+  background-color: #f4f4f4;
+}
+
+
+.dress-card > span:first-child {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 250px;
+  background-color: #f8f9fa;
+  border-radius: 8px;
+  margin-bottom: 15px;
+  color: #3184d6;
+  font-style: italic;
+  border: 1px dashed #dee2e6;
+}
+
+/* Text styling inside cards */
+.dress-card h3 {
+  font-size: 20px;
+  margin: 0 0 15px 0;
+  color: #ea610b;
+  border-bottom: 2px solid #f0f0f0;
+  padding-bottom: 10px;
+}
+
+.dress-card p {
+  margin: 5px 0;
+  font-size: 20px;
+  color:black;
+  display: flex;
+  justify-content: space-between;
+}
+
+.dress-card p strong {
+  color: #2507cb;
+  font-size: 20px;
+}
+
+/* Specific styling for the Pending Status */
+.dress-card p:last-child span {
+   display: inline-block;
+
+    margin-left: 5px;
+    padding: 6px 12px;
+
+    background-color: #eeeda4;
+    color: #bf0c0c;
+   
+
+    border: 1px solid #32312e;
+    border-radius: 20px;
+
+    font-size: 18px;
+    font-weight: 700;
+}
+
+/* Breakpoint 1: Tablets and smaller screens (768px and below) */
+@media (max-width: 768px) {
+  .my-request-container {
+    padding: 30px 15px;
+  }
+
+  .my-request-container h2 {
+    font-size: 1.75rem;
+    margin-bottom: 25px;
+  }
+
+  .dress-container {
+    gap: 20px;
+    /* Slightly smaller gap between cards on tablet */
+  }
+
+  .dress-card img,
+  .dress-card > span:first-child {
+    height: 220px;
+  }
+}
+
+/* Breakpoint 1: Tablets and smaller screens (768px and below) */
+@media (max-width: 768px) {
+  .my-request-container {
+    padding: 30px 15px;
+  }
+
+  .my-request-container h2 {
+    font-size: 1.75rem;
+    margin-bottom: 25px;
+  }
+
+  .my-request-container .browse-link-fallback,
+  .not-req p {
+    font-size: 21px;
+  }
+
+  .dress-container {
+    gap: 20px;
+  }
+
+  .dress-card img,
+  .dress-card > span:first-child {
+    height: 220px;
+  }
+
+  .dress-card h3 {
+    font-size: 19px;
+  }
+
+  .dress-card p,
+  .dress-card p strong {
+    font-size: 18px;
+  }
+
+  .dress-card p:last-child span {
+    font-size: 16px;
+    padding: 5px 10px;
+  }
+}
+
+/* Breakpoint 2: Mobile phones (480px and below) */
+@media (max-width: 480px) {
+  .my-request-container {
+    padding: 20px 10px;
+  }
+
+  .my-request-container h2 {
+    font-size: 1.5rem;
+    margin-bottom: 20px;
+  }
+
+  #log-req {
+    font-size: 1rem;
+  }
+
+  .my-request-container .browse-link-fallback,
+  .not-req p {
+    font-size: 18px;
+  }
+
+  .not-req {
+    padding: 30px 15px;
+  }
+
+  .dress-container {
+    grid-template-columns: 1fr;
+    gap: 15px;
+  }
+
+  .dress-card {
+    padding: 15px;
+  }
+
+  .dress-card img,
+  .dress-card > span:first-child {
+    height: 200px;
+  }
+
+  .dress-card h3 {
+    font-size: 18px;
+    margin-bottom: 12px;
+  }
+
+  .dress-card p,
+  .dress-card p strong {
+    font-size: 16px;
+  }
+
+  .dress-card p {
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+
+  .dress-card p:last-child span {
+    font-size: 15px;
+    padding: 4px 10px;
+    margin-left: 0;
+  }
+}
+
+/* Reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  .my-request-container .browse-link-fallback,
+  .dress-card {
+    transition: none;
+  }
+
+  .dress-card:hover {
+    transform: none;
+  }
+}
+
+/* Print */
+@media print {
+  .my-request-container {
+    padding: 0;
+  }
+
+  .my-request-container h2,
+  .my-request-container .browse-link-fallback,
+  .not-req p,
+  .dress-card h3,
+  .dress-card p strong {
+    color: #000000;
+  }
+
+  .dress-container {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 16px;
+  }
+
+  .dress-card {
+    box-shadow: none;
+    border: 1px solid #000000;
+    break-inside: avoid;
+  }
+
+  .dress-card:hover {
+    transform: none;
+    box-shadow: none;
+  }
+
+  .dress-card p:last-child span {
+    background-color: transparent;
+    color: #000000;
+    border: 1px solid #000000;
+  }
+}
+
+/* Compact dress cards on desktop */
+@media (min-width: 769px) {
+    .my-request-container {
+        padding: 20px;
+    }
+
+    .my-request-container h2 {
+        margin-bottom: 18px;
+    }
+
+   .dress-container {
+    grid-template-columns: repeat(auto-fill, minmax(240px, 280px));
+    justify-content: center;
+    gap: 18px;
+}
+
+    .dress-card {
+        padding: 14px;
+    }
+
+   .dress-card img {
+    height: 180px;
+    object-fit: contain;
+    margin-bottom: 10px;
+}
+
+.dress-card > span:first-child {
+    height: 180px;
+    margin-bottom: 10px;
+}
+
+    .dress-card h3 {
+        font-size: 18px;
+        margin-bottom: 8px;
+        padding-bottom: 6px;
+    }
+
+    .dress-card p,
+    .dress-card p strong {
+        font-size: 16px;
+    }
+
+    .dress-card p:last-child span {
+        font-size: 15px;
+        padding: 4px 9px;
+    }
+}
