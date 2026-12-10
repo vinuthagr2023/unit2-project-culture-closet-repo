@@ -3,6 +3,7 @@ import { Link, useNavigate } from "react-router-dom";
 
 import "./AddDress.css";
 import DressCard from "../dresscard/DressCard";
+import Button from "../button/Button";
 
 
 function AddDress({ onAddDress, onDeleteDress, onUpdateDress, user, dresses }) {
@@ -12,6 +13,7 @@ function AddDress({ onAddDress, onDeleteDress, onUpdateDress, user, dresses }) {
     const [loginWarning, setLoginWarning] = useState("");
     const [errorMessage, setErrorMessage] = useState("");
     const [deleteMessage, setDeleteMessage] = useState("");
+    const [editingDressId, setEditingDressId] = useState(null);
 
     const [donationRequests, setDonationRequests] = useState([]);
     const [selectedRequest, setSelectedRequest] = useState(null);
@@ -83,7 +85,7 @@ function AddDress({ onAddDress, onDeleteDress, onUpdateDress, user, dresses }) {
         formData.age.trim() &&
         formData.size.trim() &&
         formData.condition.trim() &&
-        formData.imageFile
+        (editingDressId !== null || formData.imageFile)
     );
 
     const handleChange = (e) => {
@@ -107,6 +109,26 @@ function AddDress({ onAddDress, onDeleteDress, onUpdateDress, user, dresses }) {
         //setLastAddedDress(null);
 
     };
+
+    const handleEditDress = (dress) => {
+        setEditingDressId(dress.id);
+
+        setFormData({
+            itemName: dress.itemName || "",
+            traditionStyle: dress.cultureTradition || dress.traditionStyle || "",
+            gender: dress.gender || "",
+            age: dress.age || "",
+            size: dress.size || "",
+            condition: dress.condition || "",
+            imageFile: null
+        });
+
+        setShowForm(true);
+        setErrorMessage("");
+        setSuccessMessage("");
+        setDeleteMessage("");
+    };
+
     const handleSubmit = async (e) => {
         e.preventDefault();
         if (!isFormValid) {
@@ -159,10 +181,17 @@ function AddDress({ onAddDress, onDeleteDress, onUpdateDress, user, dresses }) {
                 formDataToSend.append("image", formData.imageFile);
             }
 
-            const response = await fetch("http://localhost:8080/donations", {
-                method: "POST",
-                body: formDataToSend
-            });
+            const isEditing = editingDressId !== null;
+
+            const response = await fetch(
+                isEditing
+                    ? `http://localhost:8080/donations/${editingDressId}`
+                    : "http://localhost:8080/donations",
+                {
+                    method: isEditing ? "PUT" : "POST",
+                    body: formDataToSend
+                }
+            );
 
             const responseData = await response.json();
 
@@ -170,15 +199,21 @@ function AddDress({ onAddDress, onDeleteDress, onUpdateDress, user, dresses }) {
                 throw new Error("Failed to add donation");
             }
 
-            const newDress = {
+            const updatedDress = {
                 ...responseData,
                 traditionStyle: responseData.cultureTradition,
                 donor: user.fullName,
                 isRequested: false
             };
 
-            if (typeof onAddDress === "function") {
-                onAddDress(newDress);
+            if (editingDressId !== null) {
+                if (typeof onUpdateDress === "function") {
+                   onUpdateDress(updatedDress.id, updatedDress);
+                }
+            } else {
+                if (typeof onAddDress === "function") {
+                    onAddDress(updatedDress);
+                }
             }
 
             setSuccessMessage('Dress added successfully!');
@@ -196,6 +231,7 @@ function AddDress({ onAddDress, onDeleteDress, onUpdateDress, user, dresses }) {
                 imageFile: null,
             });
 
+            setEditingDressId(null);
             setShowForm(false);
         } catch (error) {
             console.error("Error adding dress:", error);
@@ -387,11 +423,11 @@ function AddDress({ onAddDress, onDeleteDress, onUpdateDress, user, dresses }) {
                     <label>Item Name:
                         <input type="text" name="itemName" value={formData.itemName} onChange={handleChange}
                             required />
-                    </label><br />
+                    </label>
                     <label>Culture Style:
                         <input type="text" name="traditionStyle" value={formData.traditionStyle} onChange={handleChange}
                             required />
-                    </label><br />
+                    </label>
                     <label>Gender:
                         <select name="gender" value={formData.gender} onChange={handleChange} required>
                             <option value="" disabled>Select Gender</option>
@@ -528,6 +564,15 @@ function AddDress({ onAddDress, onDeleteDress, onUpdateDress, user, dresses }) {
                                             </button>
                                         </form>
                                     )}
+
+                                {!pendingRequest && dress.available && (
+                                    <Button
+                                        type="button"
+                                        onClick={() => handleEditDress(dress)}
+                                    >
+                                        Edit
+                                    </Button>
+                                )}
 
                                 <button
                                     className="delete-card-btn"

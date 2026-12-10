@@ -30,21 +30,21 @@ function BrowseDresses({ dresses = [], user, requestedDresses = [], onRequestDre
         }
         setLoginWarning("");
 
-         if (typeof onRequestDress === "function") {
-        const success = await onRequestDress(dress.id, user);
+        if (typeof onRequestDress === "function") {
+            const success = await onRequestDress(dress.id, user);
 
-        if (success) {
-            setRequestedIds((prev) => [...prev, dress.id]);
+            if (success) {
+                setRequestedIds((prev) => [...prev, dress.id]);
 
-            setSuccessMessage({
-                dressId: dress.id,
-                message: `Request sent for: ${dress.itemName || dress.name || "this dress"}`
-            });
-        } else {
-            setSuccessMessage(null);
+                setSuccessMessage({
+                    dressId: dress.id,
+                    message: `Request sent for: ${dress.itemName || dress.name || "this dress"}`
+                });
+            } else {
+                setSuccessMessage(null);
+            }
         }
-    }
-};
+    };
 
 
     const safeDresses = Array.isArray(dresses) ? dresses : [];
@@ -128,20 +128,15 @@ function BrowseDresses({ dresses = [], user, requestedDresses = [], onRequestDre
                         );
                         return (
                             <div key={dress.id}>
-                                                        
-                               <DressCard dress={dress} />
-                                {dress.status === "Not Available" ? (
-                                    <div style={{ color: "#d9534f", fontWeight: "bold", margin: "10px 0" }}>
-                                        ❌ Not Available
-                                    </div>
-                                ) : dress.isClaimed ? (
+
+                                <DressCard dress={dress} />
+                                {dress.status === "ACCEPTED" ||
+                                    dress.isClaimed ||
+                                    dress.available === false ? (
                                     <div style={{ color: "#d9534f", fontWeight: "bold", margin: "10px 0" }}>
                                         🔒 Claimed / Not Available
                                     </div>
-
-
                                 ) : isRequested || dress.isRequested || dress.status === "Pending Pickup" ? (
-
                                     <div style={{ color: "#ffc107", fontWeight: "bold", margin: "10px 0" }}>
                                         ⏳ Pending Request
                                     </div>
@@ -171,6 +166,9 @@ function BrowseDresses({ dresses = [], user, requestedDresses = [], onRequestDre
                                         )}
                                     </div>
                                 )}
+
+
+
 
                             </div>
                         );

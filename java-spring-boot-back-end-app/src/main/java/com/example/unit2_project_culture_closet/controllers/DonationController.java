@@ -113,10 +113,12 @@ public class DonationController {
         return new ResponseEntity<>(response, HttpStatus.OK);
     }
 
-    @PutMapping("/{id}")
+    @PutMapping(value = "/{id}", consumes = "multipart/form-data")
     public ResponseEntity<DonationResponse> updateDress(
             @PathVariable Long id,
-            @RequestBody Donation updatedDonation) {
+            @RequestPart("donation") Donation updatedDonation,
+            @RequestPart(value = "image", required = false) MultipartFile image
+    ) throws IOException {
 
         Donation existingDonation = donationRepository.findById(id).orElse(null);
 
@@ -128,15 +130,20 @@ public class DonationController {
         existingDonation.setCultureTradition(updatedDonation.getCultureTradition());
         existingDonation.setGender(updatedDonation.getGender());
         existingDonation.setAge(updatedDonation.getAge());
+        existingDonation.setSize(updatedDonation.getSize());
         existingDonation.setCondition(updatedDonation.getCondition());
-        existingDonation.setImageUrl(updatedDonation.getImageUrl());
-        existingDonation.setAvailable(updatedDonation.getAvailable());
+
+        // Replace image only if a new image was uploaded
+        if (image != null && !image.isEmpty()) {
+            existingDonation.setImageUrl(saveImage(image));
+        }
 
         Donation savedDonation = donationRepository.save(existingDonation);
 
-        DonationResponse response = new DonationResponse(savedDonation);
-
-        return new ResponseEntity<>(response, HttpStatus.OK);
+        return new ResponseEntity<>(
+                new DonationResponse(savedDonation),
+                HttpStatus.OK
+        );
     }
 
     @DeleteMapping("/{id}")
