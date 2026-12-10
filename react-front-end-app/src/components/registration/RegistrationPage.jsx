@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useNavigate, Link } from "react-router-dom";
 import "./RegistrationPage.css";
 import FormInput from "../forminput/FormInput";
+import Button from "../button/Button";
 
 function RegistrationPage({ onRegister }) {
     const [formData, setFormData] = useState({
@@ -158,10 +159,11 @@ function RegistrationPage({ onRegister }) {
                     required
                 />
 
-
-                <button type="submit" className="register-button">
+                
+                <Button type="submit" className="register-button" >
                     Sign Up
-                </button>
+                </Button>
+
             </form>
 
             <p>

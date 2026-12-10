@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import "./LoginPage.css";
 import FormInput from "../forminput/FormInput";
+import Button from "../button/Button";
 
 function LoginPage({ onLogin }) {
     const [formData, setFormData] = useState({
@@ -104,10 +105,9 @@ function LoginPage({ onLogin }) {
                     placeholder="Enter your password"
                     required
                 />
-
-                <button type="submit" className="Dlogin-button">
+                <Button type="submit" className="Dlogin-button" >
                     Login
-                </button>
+                </Button>
                 <p>
                     Don't have an account? <Link to="/register">Sign Up</Link>
                 </p>
