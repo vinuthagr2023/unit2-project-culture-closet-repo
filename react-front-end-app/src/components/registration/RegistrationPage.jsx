@@ -1,8 +1,9 @@
 import { useState } from "react";
 import { useNavigate, Link } from "react-router-dom";
 import "./RegistrationPage.css";
+import FormInput from "../forminput/FormInput";
 
-function RegistrationPage({onRegister}) {
+function RegistrationPage({ onRegister }) {
     const [formData, setFormData] = useState({
         fullName: "",
         email: "",
@@ -10,9 +11,9 @@ function RegistrationPage({onRegister}) {
         password: "",
     });
 
-    const [errorMessage,setErrorMessage]= useState("");
+    const [errorMessage, setErrorMessage] = useState("");
 
-    
+
     const navigate = useNavigate();
 
     const handleChange = (e) => {
@@ -56,8 +57,8 @@ function RegistrationPage({onRegister}) {
             password,
         };
 
-      try {
-       // console.log("Register button clicked. Sending data:", userData);
+        try {
+            // console.log("Register button clicked. Sending data:", userData);
             const response = await fetch("http://localhost:8080/users", {
                 method: "POST",
                 headers: {
@@ -108,65 +109,55 @@ function RegistrationPage({onRegister}) {
                         {errorMessage}
                     </p>
                 )}
-                <label>
-                    Full Name:
-                    <input
-                        type="text"
-                        name="fullName"
-                        value={formData.fullName}   
-                        onChange={handleChange}
-                        placeholder="Enter your full name"
-                        required
-                    />
-                </label>
-                <label>
-                    Email:
-                    <input
-                        type="email"
-                        name="email"
-                        value={formData.email}
-                        onChange={handleChange}
-                        placeholder="Enter your email"
-                        required
-                    />
-                </label>
+                <FormInput
+                    label="Full Name:"
+                    type="text"
+                    name="fullName"
+                    value={formData.fullName}
+                    onChange={handleChange}
+                    placeholder="Enter your full name"
+                    required
+                />
+                <FormInput
+                    label="Email:"
+                    type="email"
+                    name="email"
+                    value={formData.email}
+                    onChange={handleChange}
+                    placeholder="Enter your email"
+                    required
+                />
+                <FormInput
+                    label="Phone Number:"
+                    type="tel"
+                    name="phoneNo"
+                    value={formData.phoneNo}
+                    onChange={(e) => {
+                        const value = e.target.value;
 
-                <label>
-                    Phone Number:
-                    <input
-                        type="tel"
-                        name="phoneNo"
-                        value={formData.phoneNo}
+                        if (/^\d{0,10}$/.test(value)) {
+                            handleChange(e);
+                        }
+                    }}
+                    placeholder="Enter your phone number"
+                    maxLength={10}
+                    pattern="[0-9]{10}"
+                    title="Please enter 10 digit phone no"
+                    required
+                />
 
-                        onChange={(e) => {
-                            const value = e.target.value;
+                <FormInput
+                    label="Password:"
+                    type="password"
+                    name="password"
+                    value={formData.password}
+                    onChange={handleChange}
+                    placeholder="Create a password"
+                    minLength={6}
+                    maxLength={15}
+                    required
+                />
 
-                            if (/^\d{0,10}$/.test(value)) {
-                                handleChange(e);
-                            }
-                        }}
-
-                        placeholder="Enter your phone number"
-                        maxLength={10}
-                        pattern="[0-9]{10}"
-                        title="Please enter 10 digit phone no"
-                        required
-                    />
-                </label>
-
-                <label>
-                    Password:
-                    <input
-                        type="password"
-                        name="password"
-                        value={formData.password}
-                        onChange={handleChange}
-                        placeholder="Create a password"
-                        minLength={6}
-                        maxLength={15}
-                        required
-                    />
-                </label>
 
                 <button type="submit" className="register-button">
                     Sign Up

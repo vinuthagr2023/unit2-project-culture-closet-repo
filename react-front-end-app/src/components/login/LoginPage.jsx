@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import "./LoginPage.css";
+import FormInput from "../forminput/FormInput";
 
 function LoginPage({ onLogin }) {
     const [formData, setFormData] = useState({
@@ -83,17 +84,26 @@ function LoginPage({ onLogin }) {
                         {errorMessage}
                     </p>
                 )}
-                <label> Email:
-                    <input type="email" name="email" value={formData.email} onChange={handleChange}
-                        placeholder="Enter your email" title="example: name@example.com"
-                        required />
-                </label>
+                <FormInput
+                    label="Email:"
+                    type="email"
+                    name="email"
+                    value={formData.email}
+                    onChange={handleChange}
+                    placeholder="Enter your email"
+                    title="example: name@example.com"
+                    required
+                />
 
-                <label> password:
-                    <input type="password" name="password" value={formData.password} onChange={handleChange}
-                        placeholder="Enter your password"
-                        required />
-                </label>
+                <FormInput
+                    label="Password:"
+                    type="password"
+                    name="password"
+                    value={formData.password}
+                    onChange={handleChange}
+                    placeholder="Enter your password"
+                    required
+                />
 
                 <button type="submit" className="Dlogin-button">
                     Login

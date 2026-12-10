@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import { Link, useNavigate } from "react-router-dom";
 
 import "./AddDress.css";
+import DressCard from "../dresscard/DressCard";
 
 
 function AddDress({ onAddDress, onDeleteDress, onUpdateDress, user, dresses }) {
@@ -455,13 +456,7 @@ function AddDress({ onAddDress, onDeleteDress, onUpdateDress, user, dresses }) {
                         );
                         return (
                             <div className="dress-preview-card" key={dress.id}>
-                                {dress.imageUrl && (<img src={dress.imageUrl} alt={dress.itemName} />)}
-
-                                <p><strong>Name:</strong> {dress.itemName}</p>
-                                <p><strong>Style:</strong>{dress.traditionStyle}</p>
-                                <p><strong>Gender:</strong>{dress.gender}</p>
-                                <p><strong>Age:</strong>{dress.age}</p>
-                                <p><strong>Size:</strong>{dress.size}</p>
+                                <DressCard dress={dress} />
                                 {pendingRequest ? (
                                     <div style={{ margin: "10px 0" }}>
                                         <div style={{ color: "#d9534f", fontWeight: "bold" }}>

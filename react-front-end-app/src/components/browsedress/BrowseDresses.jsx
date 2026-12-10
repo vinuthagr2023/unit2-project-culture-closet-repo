@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import Button from "../button/Button";
 import "./BrowseDresses.css";
+import DressCard from "../dresscard/DressCard";
 
 function BrowseDresses({ dresses = [], user, requestedDresses = [], onRequestDress, requestError }) {
     const isLoggedIn = Boolean(user);
@@ -127,19 +128,8 @@ function BrowseDresses({ dresses = [], user, requestedDresses = [], onRequestDre
                         );
                         return (
                             <div key={dress.id}>
-                                {console.log("Dress image data:", dress.itemName, dress.imageUrl)}
-                                {dress.imageUrl ? (
-                                    <img src={dress.imageUrl}
-                                        alt={dress.itemName} />
-                                ) : (<span>No Image Provided</span>
-
-                                )}
-                                <h3>{dress.itemName}</h3>
-                                <p><strong>Style:</strong>{dress.traditionStyle}</p>
-                                <p> <strong>Gender:</strong>{dress.gender}</p>
-                                <p> <strong>Age:</strong>{dress.age}</p>
-                                <p> <strong>Size:</strong>{dress.size}</p>
-                                <p> <strong>Condition:</strong>{dress.condition}</p>
+                                                        
+                               <DressCard dress={dress} />
                                 {dress.status === "Not Available" ? (
                                     <div style={{ color: "#d9534f", fontWeight: "bold", margin: "10px 0" }}>
                                         ❌ Not Available
