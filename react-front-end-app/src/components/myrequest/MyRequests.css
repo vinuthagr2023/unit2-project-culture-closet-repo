@@ -318,3 +318,51 @@
     border: 1px solid #000000;
   }
 }
+
+/* Compact dress cards on desktop */
+@media (min-width: 769px) {
+    .my-request-container {
+        padding: 20px;
+    }
+
+    .my-request-container h2 {
+        margin-bottom: 18px;
+    }
+
+   .dress-container {
+    grid-template-columns: repeat(auto-fill, minmax(240px, 280px));
+    justify-content: center;
+    gap: 18px;
+}
+
+    .dress-card {
+        padding: 14px;
+    }
+
+   .dress-card img {
+    height: 180px;
+    object-fit: contain;
+    margin-bottom: 10px;
+}
+
+.dress-card > span:first-child {
+    height: 180px;
+    margin-bottom: 10px;
+}
+
+    .dress-card h3 {
+        font-size: 18px;
+        margin-bottom: 8px;
+        padding-bottom: 6px;
+    }
+
+    .dress-card p,
+    .dress-card p strong {
+        font-size: 16px;
+    }
+
+    .dress-card p:last-child span {
+        font-size: 15px;
+        padding: 4px 9px;
+    }
+}

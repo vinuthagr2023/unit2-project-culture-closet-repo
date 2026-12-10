@@ -40,9 +40,9 @@
     text-align: center;
 }
 
-.req-link{
-      font-size: 20px;
-      text-align: center;
+.req-link {
+    font-size: 20px;
+    text-align: center;
     display: block;
     margin-bottom: 20px;
 }
@@ -81,6 +81,7 @@
 .filter-controls input[type="text"]:focus {
     border-color: #007bff;
 }
+
 .filter-controls select {
     padding: 10px 15px;
     border: 1px solid #ced4da;
@@ -98,30 +99,31 @@
 
 .dresses-container {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-    gap: 25px;
+    grid-template-columns: repeat(auto-fill, minmax(240px, 280px));
+    justify-content: center;
+    gap: 20px;
 }
 
-.dresses-container > div {
+.dresses-container>div {
     background: white;
     border-radius: 8px;
     overflow: hidden;
     box-shadow: 0 4px 8px rgba(0, 0, 0, 0.08);
     display: flex;
     flex-direction: column;
-    justify-content: space-between; 
-    height: 100%; 
+    justify-content: space-between;
+    height: 100%;
     transition: transform 0.2s ease, box-shadow 0.2s ease;
 }
 
-.dresses-container > div:hover {
+.dresses-container>div:hover {
     transform: translateY(-4px);
     box-shadow: 0 6px 12px rgba(0, 0, 0, 0.12);
 }
 
 .dresses-container img {
-   width: 50%;
-  height: auto; 
+    width: 50%;
+    height: auto;
     object-fit: cover;
     background-color: #e9ecef;
 }
@@ -145,12 +147,12 @@
 
 .dresses-container p {
     font-size: 20px;
-    color:black;
+    color: black;
     margin: 4px 15px;
 }
 
 .dresses-container p strong {
-    color:   #410cd4;
+    color: #410cd4;
     font-size: 20px;
 }
 
@@ -210,6 +212,7 @@
     padding: 0;
     background: none;
 }
+
 .error-message {
     color: #d32f2f !important;
 }
@@ -289,5 +292,40 @@
     .item-card:hover {
         transform: none;
         box-shadow: none;
+    }
+}
+
+@media (min-width: 769px) {
+    .dresses-container > div {
+        width: 250px;
+        margin: 0 auto;
+    }
+
+    .dresses-container h3 {
+        font-size: 20px;
+        margin: 10px 12px 5px;
+    }
+
+    .dresses-container p,
+    .dresses-container p strong {
+        font-size: 16px;
+    }
+
+    .dresses-container p {
+        margin: 4px 12px;
+    }
+
+    .dresses-container img {
+        width: 100%;
+        height: 170px;
+        object-fit: contain;
+        background-color: transparent;
+        display: block;
+    }
+
+    .dresses-container button,
+    .dresses-container .login-link {
+        margin: 8px 12px;
+        padding: 8px;
     }
 }
