@@ -3,20 +3,30 @@ package com.example.unit2_project_culture_closet.models;
 import jakarta.persistence.*;
 
 @Entity
-@Table(name = "wishlists")
+@Table(name = "wishlists", uniqueConstraints = {
+        @UniqueConstraint(columnNames = {"user_id", "donation_id"})
+})
 public class WishList {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
-    private Long userId;
-    private Long donationId;
+
+    // One user can have many wishlist entries.
+    @ManyToOne
+    @JoinColumn(name = "user_id")
+    private User user;
+
+    //One donation can appear in many users' wishlists.
+    @ManyToOne
+    @JoinColumn(name = "donation_id")
+    private Donation donation;
 
     public WishList() {}
 
-    public WishList(Long userId, Long donationId) {
-        this.userId = userId;
-        this.donationId = donationId;
+    public WishList(User user,Donation donation) {
+        this.user = user;
+        this.donation = donation;
     }
 
 
@@ -29,19 +39,18 @@ public class WishList {
         this.id = id;
     }
 
-    public Long getUserId() {
-        return userId;
+    public User getUser() {
+        return user;
     }
 
-    public void setUserId(Long userId) {
-        this.userId = userId;
+    public Donation getDonation() {
+        return donation;
+    }
+    public  void setUser(User user) {
+        this.user = user;
     }
 
-    public Long getDonationId() {
-        return donationId;
-    }
-
-    public void setDonationId(Long donationId) {
-        this.donationId = donationId;
+    public  void setDonation(Donation donation) {
+        this.donation = donation;
     }
 }
