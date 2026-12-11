@@ -1,5 +1,6 @@
 package com.example.unit2_project_culture_closet.controllers;
 
+import com.example.unit2_project_culture_closet.dto.WishListResponse;
 import com.example.unit2_project_culture_closet.models.Donation;
 import com.example.unit2_project_culture_closet.models.User;
 import com.example.unit2_project_culture_closet.models.WishList;
@@ -61,7 +62,11 @@ public class WishListController {
         }
         // Retrieve wishlist entries for this
         List<WishList> wishListEntries = wishListRepository.findByUser_Id(userId);
-        return ResponseEntity.ok(wishListEntries);
+
+        List<WishListResponse> response= wishListEntries.stream()
+                .map(entry -> new WishListResponse(entry.getId(), entry.getDonation()))
+                .toList();
+        return ResponseEntity.ok(response);
     }
 
     @DeleteMapping("/{id}")
