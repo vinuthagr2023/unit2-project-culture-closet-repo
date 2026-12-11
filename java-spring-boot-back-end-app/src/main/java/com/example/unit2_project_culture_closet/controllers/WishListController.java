@@ -45,8 +45,8 @@ public class WishListController {
         }
 
         // Create and save the new wishlist entry
-        User user = userRepository.findById(userId).get();
-        Donation donation = donationRepository.findById(donationId).get();
+        User user = userRepository.findById(userId).orElse(null);
+        Donation donation = donationRepository.findById(donationId).orElse(null);
         WishList wishListEntry = new WishList(user, donation);
         wishListRepository.save(wishListEntry);
 
