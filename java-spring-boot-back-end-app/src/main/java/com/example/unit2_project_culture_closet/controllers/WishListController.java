@@ -48,6 +48,21 @@ public class WishListController {
         // Create and save the new wishlist entry
         User user = userRepository.findById(userId).orElse(null);
         Donation donation = donationRepository.findById(donationId).orElse(null);
+
+        // Prevent users from adding their own donations
+        if (donation.getDonor() != null) {
+            if (donation.getDonor().getId().equals(userId)) {
+                return ResponseEntity.badRequest()
+                        .body("You cannot add your own donation to wishlist");
+            }
+        }
+
+        // Prevent unavailable donations
+        if (!donation.getAvailable()) {
+            return ResponseEntity.badRequest()
+                    .body("This donation is no longer available");
+        }
+
         WishList wishListEntry = new WishList(user, donation);
         wishListRepository.save(wishListEntry);
 
