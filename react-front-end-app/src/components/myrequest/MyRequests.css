@@ -6,7 +6,7 @@
   margin: 0 auto;
   padding: 40px 20px;
   font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-  color: #333;
+  color: #cd0a0a;
 }
 
 
@@ -21,8 +21,8 @@
 /* Logged out state */
 #log-req {
   text-align: center;
-  font-size: 1.1rem;
-  color: #666;
+  font-size: 20px;
+  color: red;
   margin-bottom: 15px;
 }
 
@@ -37,8 +37,10 @@
 }
 
 .my-request-container .browse-link-fallback:hover {
-  color: #08751a;
+  color: #08751a ;
   text-decoration: underline; 
+  text-align: center;
+  font-size: 25px;
 }
 
 /* No requests empty state */
@@ -128,6 +130,12 @@
 .dress-card p strong {
   color: #2507cb;
   font-size: 20px;
+}
+
+.login{
+  font-size: 20px;
+  color: rgb(24, 10, 220) !important;
+ 
 }
 
 /* Specific styling for the Pending Status */

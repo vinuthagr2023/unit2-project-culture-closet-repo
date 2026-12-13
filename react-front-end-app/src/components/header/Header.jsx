@@ -17,9 +17,10 @@ function Header({ user, onLogout }) {
                         <Link to="/my-requests">My Requests</Link>
                         <Link to="/browse-dresses">BrowseDresses</Link>
                         <Link to={isLoggedIn ? "/add-dress" : "/login"}>DonateDresses</Link>
-                        <Link to="/recent-dresses" className="recent-item">
+                        <Link to="/recent-dresses" >
                             Recent Dresses
                         </Link>
+                        <Link to="/wishlist">My Wishlist ❤️</Link>
                     </div>
                     <div className="nav-right">
                         {!isLoggedIn && (

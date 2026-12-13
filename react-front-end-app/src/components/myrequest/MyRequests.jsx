@@ -138,7 +138,7 @@ function MyRequests({ user, dresses = [] }) {
                 <p id="log-req">
                     Please log in to view your requested dresses.
                 </p>
-                <Link to="/login">
+                <Link to="/login" className="login">
                     Click here for User Login
                 </Link>
             </div>

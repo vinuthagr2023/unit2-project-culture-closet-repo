@@ -1,4 +1,6 @@
-/* BrowseDresses.css */
+h2{
+color: red ;
+}
 
 .browse-container {
     max-width: 1200px;
@@ -220,6 +222,16 @@
 .success-message {
     color: #218838;
 }
+
+.request-dress-btn{
+    background-color: green !important;
+}
+
+.add-wishlist-btn{
+    background-color: rgb(232, 62, 181) !important;
+}
+
+
 
 /* Tablet */
 @media (max-width: 768px) {

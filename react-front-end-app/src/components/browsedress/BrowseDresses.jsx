@@ -4,7 +4,8 @@ import Button from "../button/Button";
 import "./BrowseDresses.css";
 import DressCard from "../dresscard/DressCard";
 
-function BrowseDresses({ dresses = [], user, requestedDresses = [], onRequestDress, requestError }) {
+function BrowseDresses({ dresses = [], user, requestedDresses = [], onRequestDress,
+    requestError, wishlistIds, setWishlistIds }) {
     const isLoggedIn = Boolean(user);
 
     const [searchTerm, setSearchTerm] = useState("");
@@ -13,6 +14,8 @@ function BrowseDresses({ dresses = [], user, requestedDresses = [], onRequestDre
     const [loginWarning, setLoginWarning] = useState("");
     const [successMessage, setSuccessMessage] = useState("");
     const [requestedIds, setRequestedIds] = useState([]);
+    //  const [wishlistIds, setWishlistIds] = useState([]);
+    const [wishlistMessage, setWishlistMessage] = useState("");
 
     // Automatically clear warning whenever user logs in
     useEffect(() => {
@@ -20,6 +23,36 @@ function BrowseDresses({ dresses = [], user, requestedDresses = [], onRequestDre
             setLoginWarning("");
         }
     }, [user]);
+
+    // Load existing wishlist items for the logged-in user
+    useEffect(() => {
+        const fetchWishlistIds = async () => {
+            if (!user) {
+                setWishlistIds([]);
+                return;
+            }
+
+            try {
+                const response = await fetch(
+                    `http://localhost:8080/wishlists/user/${user.id}`
+                );
+
+                if (!response.ok) {
+                    throw new Error("Unable to load wishlist.");
+                }
+
+                const data = await response.json();
+
+                setWishlistIds(
+                    data.map((item) => String(item.donation.id))
+                );
+            } catch (error) {
+                console.error("Error fetching wishlist:", error);
+            }
+        };
+
+        fetchWishlistIds();
+    }, [user, setWishlistIds]);
 
     const handleRequestClick = async (dress) => {
         // Optional check: ensure user is logged in
@@ -46,6 +79,34 @@ function BrowseDresses({ dresses = [], user, requestedDresses = [], onRequestDre
         }
     };
 
+    const handleAddToWishlist = async (dress) => {
+        if (!user) {
+            setWishlistMessage("Please log in to add dresses to your wishlist.");
+            return;
+        }
+
+        try {
+            const response = await fetch(
+                `http://localhost:8080/wishlists?userId=${user.id}&donationId=${dress.id}`,
+                {
+                    method: "POST"
+                }
+            );
+
+            const message = await response.text();
+
+            if (response.ok) {
+                setWishlistIds((prev) => [...prev, dress.id]);
+                setWishlistMessage(`${dress.itemName} added to your wishlist!`);
+            } else {
+                console.log("Wishlist error:", message);
+                setWishlistMessage(message);
+            }
+        } catch (error) {
+            console.error("Error adding to wishlist:", error);
+            setWishlistMessage("Unable to add dress to wishlist.");
+        }
+    };
 
     const safeDresses = Array.isArray(dresses) ? dresses : [];
 
@@ -67,6 +128,11 @@ function BrowseDresses({ dresses = [], user, requestedDresses = [], onRequestDre
         return matchesSearch && matchesGender && matchesAge;
     });
 
+    const handleRemoveWishlistId = (donationId) => {
+        setWishlistIds((prev) =>
+            prev.filter((id) => String(id) !== String(donationId))
+        );
+    };
     return (
         <div className="browse-container">
             <h1> Browse Cultural Outfits </h1>
@@ -115,9 +181,11 @@ function BrowseDresses({ dresses = [], user, requestedDresses = [], onRequestDre
                     <option value="9-12 years">9-12 years</option>
                 </select>
             </div>
-
+            {wishlistMessage && (
+                <p className="success-message">{wishlistMessage}</p>
+            )}
             {filteredDresses.length === 0 ? (
-                <h2>No dresses match your search criteria.</h2>
+                <h2>No dresses match your search .</h2>
             ) : (
                 <div className="dresses-container">
                     {filteredDresses.map((dress, index) => {
@@ -126,13 +194,34 @@ function BrowseDresses({ dresses = [], user, requestedDresses = [], onRequestDre
                         const isRequested = requestedDresses.some(
                             (item) => item && dress.id && item.id === dress.id
                         );
+                        const donation = dress.donation ?? dress;
+                        console.log(
+                            "Dress:", donation.itemName,
+                            "ID:", donation.id,
+                            "Available:", donation.available
+                        );
+                        const isOwnDonation =
+                            String(donation.donorId ?? donation.donor?.id) === String(user?.id);
+                        // Check if dress is already in wishlist
+                        const isWishlisted = wishlistIds.some(
+                            (id) => String(id) === String(donation.id)
+                        );
                         return (
                             <div key={dress.id}>
 
                                 <DressCard dress={dress} />
-                                {dress.status === "ACCEPTED" ||
-                                    dress.isClaimed ||
-                                    dress.available === false ? (
+                                {user && donation.available && !isOwnDonation && (
+                                    <button
+                                        type="button"
+                                        className="add-wishlist-btn"
+                                        onClick={() => handleAddToWishlist(donation)}
+                                        disabled={isWishlisted}
+                                    >
+                                        {isWishlisted ? "❤️ Added" : "♡ Add to Wishlist"}
+                                    </button>
+                                )}
+
+                                {dress.status === "ACCEPTED" || dress.isClaimed ? (
                                     <div style={{ color: "#d9534f", fontWeight: "bold", margin: "10px 0" }}>
                                         🔒 Claimed / Not Available
                                     </div>
@@ -149,6 +238,7 @@ function BrowseDresses({ dresses = [], user, requestedDresses = [], onRequestDre
                                             <>
                                                 <Button
                                                     type="button"
+                                                    className="request-dress-btn"
                                                     onClick={() => handleRequestClick(dress)}
                                                 >
                                                     Request Dress

@@ -21,6 +21,8 @@ function AddDress({ onAddDress, onDeleteDress, onUpdateDress, user, dresses }) {
     const [pickupDetails, setPickupDetails] = useState("");
     const [savingDecision, setSavingDecision] = useState(false);
 
+
+
     const currentUsername = user?.fullName;
 
     const useDresses = dresses.filter(
@@ -124,6 +126,9 @@ function AddDress({ onAddDress, onDeleteDress, onUpdateDress, user, dresses }) {
         });
 
         setShowForm(true);
+        document.getElementById("dressForm").scrollIntoView({
+            behavior: "smooth"
+        });
         setErrorMessage("");
         setSuccessMessage("");
         setDeleteMessage("");
@@ -208,7 +213,7 @@ function AddDress({ onAddDress, onDeleteDress, onUpdateDress, user, dresses }) {
 
             if (editingDressId !== null) {
                 if (typeof onUpdateDress === "function") {
-                   onUpdateDress(updatedDress.id, updatedDress);
+                    onUpdateDress(updatedDress.id, updatedDress);
                 }
             } else {
                 if (typeof onAddDress === "function") {
@@ -216,7 +221,11 @@ function AddDress({ onAddDress, onDeleteDress, onUpdateDress, user, dresses }) {
                 }
             }
 
-            setSuccessMessage('Dress added successfully!');
+            setSuccessMessage(
+                isEditing
+                    ? "Dress updated successfully!"
+                    : "Dress added successfully!"
+            );
             setErrorMessage("");
             setDeleteMessage("");
 
@@ -416,7 +425,7 @@ function AddDress({ onAddDress, onDeleteDress, onUpdateDress, user, dresses }) {
             )}
 
             {showForm && (
-                <form onSubmit={handleSubmit} className="add-dress-form">
+                <form id="dressForm" onSubmit={handleSubmit} className="add-dress-form">
                     <h3>Fill Dress Details</h3>
                     {/* Inline Validation Error Banner */}
 
@@ -468,7 +477,9 @@ function AddDress({ onAddDress, onDeleteDress, onUpdateDress, user, dresses }) {
 
                     </label><br />
 
-                    <button type="submit" >Submit Dress</button>
+                    <button type="submit" >
+                        {editingDressId !== null ? "Update Dress" : "Submit Dress"}
+                    </button>
                     <button type="button" onClick={() => setShowForm(false)}>
                         Cancel
                     </button>
@@ -537,7 +548,7 @@ function AddDress({ onAddDress, onDeleteDress, onUpdateDress, user, dresses }) {
                                                 <input
                                                     type="date"
                                                     value={pickupDate}
-                                                     min={new Date().toLocaleDateString("en-CA")}
+                                                    min={new Date().toLocaleDateString("en-CA")}
                                                     onChange={(e) => setPickupDate(e.target.value)}
                                                     required
                                                 />

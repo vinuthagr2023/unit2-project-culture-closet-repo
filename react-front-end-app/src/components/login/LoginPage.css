@@ -9,8 +9,23 @@
   box-sizing: border-box;
 }
 
+.login-container .Dlogin-button,
+button.Dlogin-button,
+a.Dlogin-button {
+  color: #102a43 !important;
+  opacity: 1 !important;
+  visibility: visible !important;
+}
+
+.login-container .Dlogin-button:hover,
+button.Dlogin-button:hover,
+a.Dlogin-button:hover {
+  background-color: #a5e1a8;
+  color: #000000 !important;
+  opacity: 1 !important;
+}
 .login-container h2 {
-  color: #2e7d32;
+  color: #4bd352;
   font-size: 30px;
   margin-top: 0;
   margin-bottom: 24px;
@@ -47,7 +62,7 @@
 .login-container input[type="email"]:focus,
 .login-container input[type="password"]:focus {
   outline: none;
-  border-color: #2e7d32;
+  border-color: #82e486;
   box-shadow: 0 0 0 3px rgba(46, 125, 50, 0.15);
 }
 
@@ -56,8 +71,8 @@
   width: 100%;
   padding: 12px 0;
   margin-top: 12px;
-  background-color:rgb(101, 199, 223);
-  color:white;
+ background-color: rgb(173, 219, 231);
+  color: #102a43;
   font-size: 1.1rem;
   font-weight: 700;
   text-align: center;
@@ -68,7 +83,8 @@
 }
 
 .Dlogin-button:hover {
-  background-color: #8dea92;
+ background-color: #acf1b0;
+  color: black;
   transform: translateY(-1px);
 }
 
@@ -79,6 +95,8 @@
     margin: 12px 0;
     text-align: center;
 }
+
+
 
 /* Tablet */
 @media (max-width: 768px) {
@@ -156,7 +174,7 @@
 
   .Dlogin-button {
     background-color: transparent;
-    color: #000000;
+    color: #000000 !important;
     border: 1px solid #000000;
     transform: none;
   }
