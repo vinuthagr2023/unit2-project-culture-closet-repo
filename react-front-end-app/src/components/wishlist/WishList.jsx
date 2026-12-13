@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import DressCard from "../dresscard/DressCard";
 import "./Wishlist.css";
 
-function Wishlist({ user , onRemoveWishlist }) {
+function Wishlist({ user, onRemoveWishlist }) {
     const [wishlist, setWishlist] = useState([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState("");
@@ -40,11 +40,11 @@ function Wishlist({ user , onRemoveWishlist }) {
     }, [user]);
 
     if (!user) {
-        return(
-        <p className="wishlist-status">
-            Please <Link to="/login">login</Link> to view your wishlist.
-        </p>
-    );
+        return (
+            <p className="wishlist-status">
+                Please <Link to="/login">login</Link> to view your wishlist.
+            </p>
+        );
     }
 
     if (loading) {
@@ -69,7 +69,7 @@ function Wishlist({ user , onRemoveWishlist }) {
             }
 
             setWishlist((prevWishlist) =>
-               prevWishlist.filter((wishlistItem) => wishlistItem.id !== item.id)
+                prevWishlist.filter((wishlistItem) => wishlistItem.id !== item.id)
             );
             onRemoveWishlist(item.donation.id);
 
@@ -89,6 +89,12 @@ function Wishlist({ user , onRemoveWishlist }) {
                     {wishlist.map((item) => (
                         <div key={item.id}>
                             <DressCard dress={item.donation} />
+
+                            {item.donation.archived && (
+                                <p className="donation-removed">
+                                    ⚠️ Donation Removed
+                                </p>
+                            )}
 
                             <button
                                 onClick={() => handleRemoveFromWishlist(item)}

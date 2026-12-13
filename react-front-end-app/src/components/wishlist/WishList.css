@@ -82,6 +82,11 @@
   
 }
 
+.donation-removed {
+    color: #c62828;
+    font-weight: 600;
+    margin: 10px 0;
+}
 
 .wishlist-error {
   color: #c62828;
