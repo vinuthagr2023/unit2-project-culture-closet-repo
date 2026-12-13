@@ -12,6 +12,7 @@ public class DonationResponse {
     private String size;
     private String imageUrl;
     private Boolean available;
+    private Boolean archived;
     private UserResponse donor;
 
     public DonationResponse(Donation donation) {
@@ -24,6 +25,7 @@ public class DonationResponse {
         this.size = donation.getSize();
         this.imageUrl = donation.getImageUrl();
         this.available = donation.getAvailable();
+        this.archived = donation.getArchived();
 
         if (donation.getDonor() != null) {
             this.donor = new UserResponse(
@@ -33,6 +35,10 @@ public class DonationResponse {
                     donation.getDonor().getPhoneNo()
             );
         }
+    }
+
+    public Boolean getArchived() {
+        return archived;
     }
 
     public Long getId() {
