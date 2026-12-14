@@ -136,6 +136,7 @@ function BrowseDresses({ dresses = [], user, requestedDresses = [], onRequestDre
     return (
         <div className="browse-container">
             <h1> Browse Cultural Outfits </h1>
+            <h2>  Search Bar</h2>
             {/* Render Login Warning Banner */}
             {!user && loginWarning && (
                 <div className="warning-banner" >
@@ -185,7 +186,7 @@ function BrowseDresses({ dresses = [], user, requestedDresses = [], onRequestDre
                 <p className="success-message">{wishlistMessage}</p>
             )}
             {filteredDresses.length === 0 ? (
-                <h2>No dresses match your search .</h2>
+                <h3>No dresses match your search .</h3>
             ) : (
                 <div className="dresses-container">
                     {filteredDresses.map((dress, index) => {
