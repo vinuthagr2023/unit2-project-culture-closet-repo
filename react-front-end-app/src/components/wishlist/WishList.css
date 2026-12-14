@@ -1,0 +1,129 @@
+.wishlist-container {
+  max-width: 1200px;
+  margin: 40px auto;
+  padding: 24px 20px;
+  box-sizing: border-box;
+}
+
+/* Page title */
+.wishlist-container h1 {
+  color: #2e7d32;
+  font-size: 2rem;
+  font-weight: 700;
+  text-align: center;
+  margin: 0 0 32px 0;
+}
+
+/* Empty wishlist message */
+.wishlist-container h2 {
+  width: 100%;
+  text-align: center;
+  color: #470fc9;
+  font-size: 1.25rem;
+  font-weight: 600;
+  margin: 48px auto;
+}
+
+/* Grid of dress cards */
+.dresses-container {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 24px;
+  align-items: start;
+}
+
+/* Individual item wrapper (DressCard + Remove button) */
+.dresses-container > div {
+  display: flex;
+  flex-direction: column;
+  background-color: #ffffff;
+  border-radius: 12px;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
+  padding: 16px;
+  box-sizing: border-box;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.dresses-container > div:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+}
+
+/* Remove from Wishlist button */
+.dresses-container > div button {
+  width: 100%;
+  margin-top: 12px;
+  padding: 10px 14px;
+  background-color: #e53935;
+  color: #ffffff;
+  font-size: 0.95rem;
+  font-weight: 600;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: background-color 0.2s ease, transform 0.1s ease;
+}
+
+.dresses-container > div button:hover {
+  background-color: #c62828;
+}
+
+.dresses-container > div button:active {
+  transform: scale(0.98);
+}
+
+/* Status messages (login prompt, loading, error) */
+.wishlist-status {
+  text-align: center;
+  font-size: 30px !important;
+  color: green !important;
+  margin: 60px auto;
+  padding: 0 16px;
+  
+}
+
+.donation-removed {
+    color: #c62828;
+    font-weight: 600;
+    margin: 10px 0;
+}
+
+.wishlist-error {
+  color: #c62828;
+  font-weight: 600;
+}
+
+/* Tablet */
+@media (max-width: 768px) {
+  .wishlist-container {
+    margin: 24px auto;
+    padding: 16px;
+  }
+
+  .wishlist-container h1 {
+    font-size: 1.65rem;
+    margin-bottom: 24px;
+  }
+
+  .dresses-container {
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 16px;
+  }
+}
+
+/* Mobile */
+@media (max-width: 480px) {
+  .wishlist-container {
+    margin: 16px auto;
+    padding: 12px;
+  }
+
+  .wishlist-container h1 {
+    font-size: 1.45rem;
+  }
+
+  .dresses-container {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+}
