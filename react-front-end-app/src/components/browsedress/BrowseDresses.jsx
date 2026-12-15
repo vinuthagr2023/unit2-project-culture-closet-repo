@@ -196,11 +196,8 @@ function BrowseDresses({ dresses = [], user, requestedDresses = [], onRequestDre
                             (item) => item && dress.id && item.id === dress.id
                         );
                         const donation = dress.donation ?? dress;
-                        console.log(
-                            "Dress:", donation.itemName,
-                            "ID:", donation.id,
-                            "Available:", donation.available
-                        );
+
+                      const donorName = donation.donor?.fullName ?? donation.donor;
                         const isOwnDonation =
                             String(donation.donorId ?? donation.donor?.id) === String(user?.id);
                         // Check if dress is already in wishlist
@@ -211,6 +208,7 @@ function BrowseDresses({ dresses = [], user, requestedDresses = [], onRequestDre
                             <div key={dress.id}>
 
                                 <DressCard dress={dress} />
+                                <p className="donor_name">Donated by: {donorName}</p>
                                 {user && donation.available && !isOwnDonation && (
                                     <button
                                         type="button"

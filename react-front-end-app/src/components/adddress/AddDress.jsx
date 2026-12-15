@@ -25,6 +25,8 @@ function AddDress({ onAddDress, onDeleteDress, onUpdateDress, user, dresses }) {
 
     const currentUsername = user?.fullName;
 
+    console.log("Current username:", currentUsername);
+    console.log("Donation details:", JSON.stringify(dresses, null, 2));
     const useDresses = dresses.filter(
         (dress) => dress.donor === currentUsername
     );
@@ -543,7 +545,12 @@ function AddDress({ onAddDress, onDeleteDress, onUpdateDress, user, dresses }) {
                                 {selectedRequest &&
                                     String(selectedRequest.donationId) === String(dress.id) && (
                                         <form onSubmit={handleAcceptSubmit}>
-                                            <label>
+                                            <label style={{
+                                                display: "block",
+                                                fontSize: "18px",
+                                                fontWeight: "600",
+                                                color: "#e3122e"
+                                            }}>
                                                 Pickup Date:
                                                 <input
                                                     type="date"
@@ -554,7 +561,12 @@ function AddDress({ onAddDress, onDeleteDress, onUpdateDress, user, dresses }) {
                                                 />
                                             </label>
 
-                                            <label>
+                                            <label style={{
+                                                display: "block",
+                                                fontSize: "18px",
+                                                fontWeight: "600",
+                                                color: "#e3122e"
+                                            }}>
                                                 Pickup Details:
                                                 <textarea
                                                     value={pickupDetails}

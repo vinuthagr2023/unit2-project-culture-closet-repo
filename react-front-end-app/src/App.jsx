@@ -182,7 +182,7 @@ function App() {
             ? {
               ...dress,
               isRequested: true,
-            //  available: false,
+              available: false,
               status: "Pending Pickup",
               requestedBy: currentUser.fullName,
             }
@@ -219,6 +219,7 @@ function App() {
 
 
   const handleDeleteDress = async (idToDelete) => {
+    console.log("Deleting donation ID:", idToDelete);
     try {
       const response = await fetch(
         `http://localhost:8080/donations/${idToDelete}`,
@@ -227,6 +228,7 @@ function App() {
         }
       );
 
+    console.log("Delete response:", response.status, await response.text());
       if (!response.ok) {
         throw new Error("Failed to delete donation");
       }
