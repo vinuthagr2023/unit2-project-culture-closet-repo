@@ -8,6 +8,7 @@ function LandingPage({ isLoggedIn = false, username = "" }) {
     const location = useLocation();
     const [loginMessage, setLoginMessage] = useState(location.state?.loginSuccess || "");
 
+    // Clear the login message automatically after 4 seconds.
     useEffect(() => {
         if (loginMessage) {
             const timer = setTimeout(() => {

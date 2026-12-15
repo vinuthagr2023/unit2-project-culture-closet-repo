@@ -11,6 +11,7 @@ function MyRequests({ user, dresses = [] }) {
 
     const [confirmDeleteId, setConfirmDeleteId] = useState(null);
 
+    // Fetch the logged-in user's requests and update the request list.
     useEffect(() => {
         if (!user?.id) {
             setMyRequests([]);
@@ -44,6 +45,7 @@ function MyRequests({ user, dresses = [] }) {
     }, [user?.id]);
 
 
+    //// Delete a rejected or removed donation request
     const handleDeleteRequest = async (requestId) => {
 
         setSuccessMessage("");
@@ -79,12 +81,12 @@ function MyRequests({ user, dresses = [] }) {
         }
     };
 
+    // Allow the requester to mark an accepted dress as received.
     const handleMarkAsReceived = async (requestId) => {
         setSuccessMessage("");
         setError("");
         try {
-            setError("");
-
+            
             const response = await fetch(
                 `http://localhost:8080/requests/${requestId}/complete?requesterId=${user.id}`,
                 {
@@ -112,6 +114,7 @@ function MyRequests({ user, dresses = [] }) {
         }
     };
 
+    // Remove a completed request from the user's request history.
     const handleRemoveCompletedRequest = async (requestId) => {
         setSuccessMessage("");
         setError("");
@@ -136,7 +139,6 @@ function MyRequests({ user, dresses = [] }) {
             setError("");
 
         } catch (error) {
-            //   console.error("Error removing request:", error);
             setError(error.message);
         }
     };
@@ -159,7 +161,7 @@ function MyRequests({ user, dresses = [] }) {
             <h2>My Requested Dress Details</h2>
 
             {loading && <p>Loading your requests...</p>}
-           {error && <p className="error-message">{error}</p>}
+            {error && <p className="error-message">{error}</p>}
             {successMessage && (
                 <p style={{ color: "green" }}>{successMessage}</p>
             )}
@@ -237,7 +239,7 @@ function MyRequests({ user, dresses = [] }) {
                                 {request.status === "DONATION_REMOVED" && (
                                     <>
                                         <div className="donation-removed-message">
-                                             <p style={{ color: "red" }}>
+                                            <p style={{ color: "red" }}>
                                                 This donation is no longer available because the donor removed it.
                                             </p>
                                         </div>
@@ -273,7 +275,7 @@ function MyRequests({ user, dresses = [] }) {
 
                                 {request.status === "REJECTED" && (
                                     <>
-                                        <p className="declined"> 
+                                        <p className="declined">
                                             Sorry, the donor has declined this request.
                                         </p>
 

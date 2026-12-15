@@ -14,9 +14,9 @@ function RegistrationPage({ onRegister }) {
 
     const [errorMessage, setErrorMessage] = useState("");
 
-
     const navigate = useNavigate();
 
+    // Update form data whenever the user changes an input.
     const handleChange = (e) => {
         const { name, value } = e.target;
 
@@ -26,6 +26,7 @@ function RegistrationPage({ onRegister }) {
         }));
     };
 
+    // Validate registration details and submit the new user to the backend.
     const handleRegister = async (e) => {
         e.preventDefault();
         setErrorMessage("");
@@ -47,10 +48,13 @@ function RegistrationPage({ onRegister }) {
             return;
         }
 
+        // Ensure the password is between 6 and 15 characters.
         if (password.length < 6 || password.length > 15) {
             setErrorMessage("Password must be between 6 and 15 characters.");
             return;
         }
+
+        // Prepare the user details to send to the backend.
         const userData = {
             fullName,
             email,
@@ -58,8 +62,8 @@ function RegistrationPage({ onRegister }) {
             password,
         };
 
+        // Send the registration details to the backend.
         try {
-            // console.log("Register button clicked. Sending data:", userData);
             const response = await fetch("http://localhost:8080/users", {
                 method: "POST",
                 headers: {
@@ -68,7 +72,6 @@ function RegistrationPage({ onRegister }) {
                 body: JSON.stringify(userData),
             });
 
-            console.log("Backend response status:", response.status);
             const responseText = await response.text();
 
             let responseData = {};
@@ -89,9 +92,9 @@ function RegistrationPage({ onRegister }) {
                 return;
             }
 
+            // Log in the newly registered user and navigate to the home page.
             onRegister(responseData);
             setErrorMessage("Registration successful! Welcome to Cultural Closet!");
-
             navigate("/");
 
         } catch (error) {
@@ -159,7 +162,6 @@ function RegistrationPage({ onRegister }) {
                     required
                 />
 
-                
                 <Button type="submit" className="register-button" >
                     Sign Up
                 </Button>
@@ -172,7 +174,6 @@ function RegistrationPage({ onRegister }) {
             </p>
         </div>
     );
-
 
 }
 export default RegistrationPage;
