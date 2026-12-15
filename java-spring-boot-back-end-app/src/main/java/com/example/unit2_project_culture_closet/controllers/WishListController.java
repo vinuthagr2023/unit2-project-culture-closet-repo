@@ -63,35 +63,46 @@ public class WishListController {
                     .body("This donation is no longer available");
         }
 
+        // Create and save the new wishlist entry
         WishList wishListEntry = new WishList(user, donation);
         wishListRepository.save(wishListEntry);
 
+        // Return a success response
         return ResponseEntity.ok("Item added to wishlist");
     }
 
     @GetMapping("/user/{userId}")
     public ResponseEntity<?> getWishListByUserId(@PathVariable Long userId) {
+
         // Check if the user exists
         if (!userRepository.existsById(userId)) {
             return ResponseEntity.badRequest().body("User not found");
         }
+
         // Retrieve wishlist entries for this
         List<WishList> wishListEntries = wishListRepository.findByUser_Id(userId);
 
+        // Map the wishlist entries to response DTOs
         List<WishListResponse> response= wishListEntries.stream()
                 .map(entry -> new WishListResponse(entry.getId(), entry.getDonation()))
                 .toList();
+
+        // Return the wishlist entries
         return ResponseEntity.ok(response);
     }
 
     @DeleteMapping("/{id}")
     public ResponseEntity<?> removeFromWishList(@PathVariable Long id) {
+
         // Check if the wishlist entry exists
         if (!wishListRepository.existsById(id)) {
             return ResponseEntity.badRequest().body("Wishlist entry not found");
         }
+
         // Delete the wishlist entry
         wishListRepository.deleteById(id);
+
+        // Return a success response
         return ResponseEntity.ok("Item removed from wishlist");
     }
 }

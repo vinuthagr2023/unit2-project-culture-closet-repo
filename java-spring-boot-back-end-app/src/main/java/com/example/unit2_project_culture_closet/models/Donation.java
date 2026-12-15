@@ -27,7 +27,7 @@ public class Donation {
 
     public Donation(String itemName, String cultureTradition,
                     String gender, String age, String condition, String size,
-                    String imageUrl, User donor, Boolean available) {
+                    String imageUrl, User donor, Boolean available, Boolean archived) {
         this.itemName = itemName;
         this.cultureTradition = cultureTradition;
         this.gender = gender;
@@ -37,6 +37,7 @@ public class Donation {
         this.imageUrl = imageUrl;
         this.donor = donor;
         this.available = available;
+        this.archived = archived;
     }
 
     public Donation() {

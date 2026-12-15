@@ -12,6 +12,7 @@ function LoginPage({ onLogin }) {
     const [errorMessage, setErrorMessage] = useState("");
     const navigate = useNavigate();
 
+   // Update form data whenever the user changes an input.
     const handleChange = (e) => {
         const { name, value } = e.target;
         setFormData((prevData) => ({
@@ -20,12 +21,14 @@ function LoginPage({ onLogin }) {
         }));
     };
 
+    // Validate login details and authenticate the user with the backend.
     const handleLoginClick = async (e) => {
         e.preventDefault();
         setErrorMessage("");
         const email = formData.email.trim();
         const password = formData.password.trim();
 
+       // Check that the email follows a valid email format.
         const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
         if (!emailPattern.test(email)) {
             setErrorMessage("Please enter a valid email address.");
@@ -36,6 +39,7 @@ function LoginPage({ onLogin }) {
             setErrorMessage("Password must be at least 6 characters long.");
             return;
         }
+        // Send the login credentials to the backend for authentication.
         try {
             const response = await fetch("http://localhost:8080/users/login",
                 {

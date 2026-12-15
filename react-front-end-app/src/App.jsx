@@ -8,14 +8,10 @@ import AboutPage from './components/about/AboutPage'
 import RecentDresses from './components/recentdresses/RecentDresses'
 import AddDress from './components/adddress/AddDress'
 import BrowseDresses from './components/browsedress/BrowseDresses'
-//import initialDressList from './data/mockData'
 import Header from './components/header/Header'
 import MyRequests from './components/myrequest/MyRequests'
 import Footer from './components/footer/Footer'
 import WishList from "./components/wishlist/WishList";
-
-
-
 
 function App() {
   const [dressList, setDressList] = useState([]);
@@ -25,6 +21,7 @@ function App() {
   const [requestError, setRequestError] = useState("");
   const [wishlistIds, setWishlistIds] = useState([]);
 
+  // Fetch donations and their requests from the backend when the app loads.
   useEffect(() => {
     const fetchDresses = async () => {
       try {
@@ -86,6 +83,7 @@ function App() {
     fetchDresses();
   }, []);
 
+ // Clear request errors whenever the logged-in user changes.
   useEffect(() => {
     setRequestError(null);
   }, [user?.id]);
@@ -113,13 +111,14 @@ function App() {
   };
 
   const isLoggedIn = Boolean(user);
-  console.log("Current logged-in user:", user);
 
   const handleLogout = () => {
     setUser(null);
     setRequestedDresses([]);
     navigate("/");
   };
+  
+  // Add a new donation to the list with the current user's details.
   const handleAddDress = (newDress) => {
     const dressWithDonor = {
       ...newDress,
@@ -131,8 +130,7 @@ function App() {
     setDressList((prevList) => [dressWithDonor, ...prevList]);
   };
 
-  // Handler function to create a donation request
-
+// Create a donation request after checking ownership and availability.
   const handleRequestDress = async (dressId, currentUser) => {
     try {
       setRequestError(null);
@@ -182,7 +180,7 @@ function App() {
             ? {
               ...dress,
               isRequested: true,
-            //  available: false,
+              available: false,
               status: "Pending Pickup",
               requestedBy: currentUser.fullName,
             }
@@ -215,9 +213,7 @@ function App() {
     }
   };
 
-
-
-
+// Archive a donation and remove it from the active donation list.
   const handleDeleteDress = async (idToDelete) => {
     try {
       const response = await fetch(
@@ -243,6 +239,7 @@ function App() {
     }
   };
 
+  // Update a donation's details in the application state.
   const handleUpdateDressStatus = (id, updates) => {
     setDressList((prevList) =>
       prevList.map((dress) =>
@@ -307,10 +304,6 @@ function App() {
               />} />
           <Route
             path="/my-requests"
-            element={<MyRequests requestedDresses={requestedDresses} user={user} dresses={dressList} />}
-          />
-          <Route
-            path="/my-requests"
             element={<MyRequests user={user} dresses={dressList} />}
           />
           <Route
@@ -327,7 +320,6 @@ function App() {
           />
 
         </Routes>
-
 
       </main>
 

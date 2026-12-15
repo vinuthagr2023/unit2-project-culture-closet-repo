@@ -137,6 +137,28 @@
   color: rgb(24, 10, 220) !important;
  
 }
+.delete-request-btn{
+  color:black !important;
+   font-size: 18px;
+  background-color: rgba(230, 150, 20, 0.648);
+}
+
+.received-btn{
+  color: black;
+  font-size: 18px;
+  background-color: greenyellow;
+
+}
+
+/* Error messages */
+.error-message,
+.declined,
+.waiting {
+    color: red !important;
+    font-weight: 600;
+    font-size: bold;
+}
+
 
 /* Specific styling for the Pending Status */
 .dress-card p:last-child span {

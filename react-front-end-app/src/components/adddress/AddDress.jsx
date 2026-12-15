@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link } from "react-router-dom";
 
 import "./AddDress.css";
 import DressCard from "../dresscard/DressCard";
@@ -7,7 +7,6 @@ import Button from "../button/Button";
 
 
 function AddDress({ onAddDress, onDeleteDress, onUpdateDress, user, dresses }) {
-    console.log("Current user value:", user, "Type:", typeof user);
     const [showForm, setShowForm] = useState(false);
     const [successMessage, setSuccessMessage] = useState("");
     const [loginWarning, setLoginWarning] = useState("");
@@ -20,8 +19,6 @@ function AddDress({ onAddDress, onDeleteDress, onUpdateDress, user, dresses }) {
     const [pickupDate, setPickupDate] = useState("");
     const [pickupDetails, setPickupDetails] = useState("");
     const [savingDecision, setSavingDecision] = useState(false);
-
-
 
     const currentUsername = user?.fullName;
 
@@ -49,18 +46,20 @@ function AddDress({ onAddDress, onDeleteDress, onUpdateDress, user, dresses }) {
         else {
             setSuccessMessage("");
             setDeleteMessage("");
-            setLoginWarning(user ? "Only registered donors can post dresses." : "");
+            setLoginWarning("");
             setErrorMessage("");
             setShowForm(false);
         }
     }, [user]);
 
+    // Clear donation requests when no user is logged in.
     useEffect(() => {
         if (!user?.id) {
             setDonationRequests([]);
             return;
         }
 
+        // Fetch all donation requests from the backend.
         const fetchRequests = async () => {
             try {
                 const response = await fetch("http://localhost:8080/requests");
@@ -80,6 +79,7 @@ function AddDress({ onAddDress, onDeleteDress, onUpdateDress, user, dresses }) {
         fetchRequests();
     }, [user?.id]);
 
+    // Check that all required form fields are completed before submission.
     const isFormValid = Boolean(
         formData.itemName.trim() &&
         formData.traditionStyle.trim() &&
@@ -90,6 +90,7 @@ function AddDress({ onAddDress, onDeleteDress, onUpdateDress, user, dresses }) {
         (editingDressId !== null || formData.imageFile)
     );
 
+    // Update the form data when the user changes an input field.
     const handleChange = (e) => {
         const { name, value } = e.target;
         setFormData((prevData) => ({
@@ -98,6 +99,7 @@ function AddDress({ onAddDress, onDeleteDress, onUpdateDress, user, dresses }) {
         }));
     };
 
+    // Open the donation form after checking that the user is logged in.
     const handleShowForm = () => {
         if (!user) {
             setLoginWarning("Please login to add a dress!");
@@ -108,7 +110,6 @@ function AddDress({ onAddDress, onDeleteDress, onUpdateDress, user, dresses }) {
         setSuccessMessage("");
         setErrorMessage("");
         setDeleteMessage("");
-        //setLastAddedDress(null);
 
     };
 
@@ -160,7 +161,7 @@ function AddDress({ onAddDress, onDeleteDress, onUpdateDress, user, dresses }) {
             setErrorMessage("Please login before adding a dress.");
             return;
         }
-        // const assignedDonor = user?.username || user?.name || user?.email || (typeof user === 'string' ? user : "User");
+
         try {
 
             const donationData = {
@@ -543,7 +544,12 @@ function AddDress({ onAddDress, onDeleteDress, onUpdateDress, user, dresses }) {
                                 {selectedRequest &&
                                     String(selectedRequest.donationId) === String(dress.id) && (
                                         <form onSubmit={handleAcceptSubmit}>
-                                            <label>
+                                            <label style={{
+                                                display: "block",
+                                                fontSize: "18px",
+                                                fontWeight: "600",
+                                                color: "#e3122e"
+                                            }}>
                                                 Pickup Date:
                                                 <input
                                                     type="date"
@@ -554,7 +560,12 @@ function AddDress({ onAddDress, onDeleteDress, onUpdateDress, user, dresses }) {
                                                 />
                                             </label>
 
-                                            <label>
+                                            <label style={{
+                                                display: "block",
+                                                fontSize: "18px",
+                                                fontWeight: "600",
+                                                color: "#e3122e"
+                                            }}>
                                                 Pickup Details:
                                                 <textarea
                                                     value={pickupDetails}

@@ -1,5 +1,8 @@
-h2{
+h3{
 color: red ;
+}
+h2{
+    color: green;
 }
 
 .browse-container {
@@ -208,7 +211,7 @@ color: red ;
 
 .error-message,
 .success-message {
-    font-size: 12px;
+    font-size: 25px;
     font-weight: 600;
     margin: 5px 0 0;
     padding: 0;
@@ -231,6 +234,11 @@ color: red ;
     background-color: rgb(232, 62, 181) !important;
 }
 
+
+.donor_name{
+    color: rgb(215, 16, 178) !important;
+    font-weight: bold;
+}
 
 
 /* Tablet */

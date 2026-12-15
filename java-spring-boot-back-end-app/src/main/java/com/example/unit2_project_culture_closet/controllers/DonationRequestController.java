@@ -20,6 +20,7 @@ import java.util.List;
 @RequestMapping("/requests")
 public class DonationRequestController {
 
+    // Injects the repositories so we can access the database
     private final DonationRequestRepository donationRequestRepository;
     private final DonationRepository donationRepository;
     private final UserRepository userRepository;
@@ -37,9 +38,9 @@ public class DonationRequestController {
 @PostMapping
     public DonationRequestResponse sendRequest(@RequestBody DonationRequestInput input){
 
-        //Check the IDs
-        Long donationId = input.getDonationId();
-        Long requesterId = input.getRequesterId();
+    // Extracting the donationId and requesterId from the input
+    Long donationId = input.getDonationId();
+    Long requesterId = input.getRequesterId();
 
     //Find the donation and requester
     Donation donation = donationRepository.findById(donationId)
@@ -69,6 +70,7 @@ public class DonationRequestController {
     //Create the DonationRequest entity
     DonationRequest newRequest = new DonationRequest();
 
+    // Set the properties of the new request
     newRequest.setDonation(donation);
     newRequest.setRequester(requester);
     newRequest.setStatus("PENDING");
@@ -84,7 +86,7 @@ public class DonationRequestController {
     donationRepository.save(donation);
 
     //Create the response DTO
-    DonationRequestResponse response = new DonationRequestResponse(
+    return new DonationRequestResponse(
             savedRequest.getId(),
             donation.getId(),
             donation.getItemName(),
@@ -98,7 +100,7 @@ public class DonationRequestController {
             savedRequest.getRequesterNotes(),
             savedRequest.getPickupDetails()
     );
-    return response;
+
 }
 
 @PutMapping("/{id}/status")
@@ -108,16 +110,19 @@ public class DonationRequestController {
         // Finding request by id
         DonationRequest request = donationRequestRepository.findById(id)
                 .orElse(null);
+
         // checking the request exist
         if (request == null) {
             throw new RuntimeException("Request not found");
         }
 
-        // getting donor
+        // Getting the donor of the donation associated with the request
         User donor = request.getDonation().getDonor();
 
+        // Getting the userId and status from the input
         Long userId = input.getUserId();
         String status = input.getStatus();
+
         //logged-in user's ID matches the donor ID
         if (!donor.getId().equals(userId)) {
             throw new RuntimeException("You are not authorized to update this request");
@@ -148,6 +153,7 @@ public class DonationRequestController {
         DonationRequest savedRequest = donationRequestRepository.save(request);
         donationRepository.save(savedRequest.getDonation());
 
+        // Create the response DTO
         DonationRequestResponse response = new DonationRequestResponse(
                 savedRequest.getId(),
                 savedRequest.getDonation().getId(),
@@ -162,7 +168,6 @@ public class DonationRequestController {
                 savedRequest.getRequesterNotes(),
                 savedRequest.getPickupDetails()
         );
-
         return new ResponseEntity<>(response, HttpStatus.OK);
     }
 
@@ -172,7 +177,7 @@ public class DonationRequestController {
             @PathVariable Long id,
             @RequestParam Long requesterId) {
 
-        // Find the request
+        // Find the request by ID
         DonationRequest request = donationRequestRepository.findById(id)
                 .orElse(null);
 
@@ -194,8 +199,10 @@ public class DonationRequestController {
         request.setStatus("COMPLETED");
         request.setUpdatedTime(LocalDateTime.now());
 
+        // Save the updated request
         DonationRequest savedRequest = donationRequestRepository.save(request);
 
+        // Create the response DTO
         DonationRequestResponse response = new DonationRequestResponse(
                 savedRequest.getId(),
                 savedRequest.getDonation().getId(),
@@ -210,10 +217,8 @@ public class DonationRequestController {
                 savedRequest.getRequesterNotes(),
                 savedRequest.getPickupDetails()
         );
-
         return new ResponseEntity<>(response, HttpStatus.OK);
     }
-
 
     @GetMapping
     public ResponseEntity<List<DonationRequestResponse>> getAllRequests() {
@@ -246,6 +251,7 @@ public class DonationRequestController {
     public ResponseEntity<DonationRequestResponse> getRequestById(
             @PathVariable Long id) {
 
+        //Get the request by ID
         DonationRequest request = donationRequestRepository
                 .findById(id)
                 .orElse(null);
@@ -340,6 +346,7 @@ public class DonationRequestController {
             @PathVariable Long id,
             @RequestParam Long requesterId) {
 
+       // Find the request by ID
         DonationRequest request = donationRequestRepository.findById(id)
                 .orElse(null);
 
@@ -359,16 +366,21 @@ public class DonationRequestController {
                     .body("Only completed requests can be removed.");
         }
 
+        // Mark the request as hidden
         request.setHiddenByRequester(true);
+
+        // Save the updated request
         donationRequestRepository.save(request);
 
         return ResponseEntity.ok("Request removed from My Requests.");
     }
+
 // Allow a requester to delete only their own rejected request
 @DeleteMapping("/{id}")
 public ResponseEntity<String> deleteRejectedRequest( @PathVariable Long id,
         @RequestParam Long requesterId) {
 
+    // Find the request by ID
     DonationRequest request = donationRequestRepository
             .findById(id)
             .orElse(null);
@@ -386,13 +398,17 @@ public ResponseEntity<String> deleteRejectedRequest( @PathVariable Long id,
     if (!"REJECTED".equals(request.getStatus()) &&
             !"DONATION_REMOVED".equals(request.getStatus()) ) {
         return new ResponseEntity<>(
-                "nly rejected or donation-removed requests can be deleted",
+                "only rejected or donation-removed requests can be deleted",
                 HttpStatus.BAD_REQUEST
         );
     }
 
+    // Delete the request
     donationRequestRepository.delete(request);
 
+    // Return a success response
     return new ResponseEntity<>("Request deleted successfully", HttpStatus.OK);
-}
+
+  }
+
 }

@@ -13,8 +13,6 @@ function BrowseDresses({ dresses = [], user, requestedDresses = [], onRequestDre
     const [selectedAge, setSelectedAge] = useState("all");
     const [loginWarning, setLoginWarning] = useState("");
     const [successMessage, setSuccessMessage] = useState("");
-    const [requestedIds, setRequestedIds] = useState([]);
-    //  const [wishlistIds, setWishlistIds] = useState([]);
     const [wishlistMessage, setWishlistMessage] = useState("");
 
     // Automatically clear warning whenever user logs in
@@ -54,6 +52,7 @@ function BrowseDresses({ dresses = [], user, requestedDresses = [], onRequestDre
         fetchWishlistIds();
     }, [user, setWishlistIds]);
 
+    // Handle dress requests after checking the user's login status.
     const handleRequestClick = async (dress) => {
         // Optional check: ensure user is logged in
         if (!user) {
@@ -67,8 +66,6 @@ function BrowseDresses({ dresses = [], user, requestedDresses = [], onRequestDre
             const success = await onRequestDress(dress.id, user);
 
             if (success) {
-                setRequestedIds((prev) => [...prev, dress.id]);
-
                 setSuccessMessage({
                     dressId: dress.id,
                     message: `Request sent for: ${dress.itemName || dress.name || "this dress"}`
@@ -99,7 +96,6 @@ function BrowseDresses({ dresses = [], user, requestedDresses = [], onRequestDre
                 setWishlistIds((prev) => [...prev, dress.id]);
                 setWishlistMessage(`${dress.itemName} added to your wishlist!`);
             } else {
-                console.log("Wishlist error:", message);
                 setWishlistMessage(message);
             }
         } catch (error) {
@@ -128,14 +124,10 @@ function BrowseDresses({ dresses = [], user, requestedDresses = [], onRequestDre
         return matchesSearch && matchesGender && matchesAge;
     });
 
-    const handleRemoveWishlistId = (donationId) => {
-        setWishlistIds((prev) =>
-            prev.filter((id) => String(id) !== String(donationId))
-        );
-    };
     return (
         <div className="browse-container">
             <h1> Browse Cultural Outfits </h1>
+            <h2>  Search Bar</h2>
             {/* Render Login Warning Banner */}
             {!user && loginWarning && (
                 <div className="warning-banner" >
@@ -185,23 +177,21 @@ function BrowseDresses({ dresses = [], user, requestedDresses = [], onRequestDre
                 <p className="success-message">{wishlistMessage}</p>
             )}
             {filteredDresses.length === 0 ? (
-                <h2>No dresses match your search .</h2>
+                <h3>No dresses match your search .</h3>
             ) : (
                 <div className="dresses-container">
-                    {filteredDresses.map((dress, index) => {
+                    {filteredDresses.map((dress) => {
 
                         // Check if item is already in requestedDresses
                         const isRequested = requestedDresses.some(
                             (item) => item && dress.id && item.id === dress.id
                         );
                         const donation = dress.donation ?? dress;
-                        console.log(
-                            "Dress:", donation.itemName,
-                            "ID:", donation.id,
-                            "Available:", donation.available
-                        );
+
+                        const donorName = donation.donor?.fullName ?? donation.donor;
                         const isOwnDonation =
                             String(donation.donorId ?? donation.donor?.id) === String(user?.id);
+
                         // Check if dress is already in wishlist
                         const isWishlisted = wishlistIds.some(
                             (id) => String(id) === String(donation.id)
@@ -210,6 +200,7 @@ function BrowseDresses({ dresses = [], user, requestedDresses = [], onRequestDre
                             <div key={dress.id}>
 
                                 <DressCard dress={dress} />
+                                <p className="donor_name">Donated by: {donorName}</p>
                                 {user && donation.available && !isOwnDonation && (
                                     <button
                                         type="button"
@@ -256,9 +247,6 @@ function BrowseDresses({ dresses = [], user, requestedDresses = [], onRequestDre
                                         )}
                                     </div>
                                 )}
-
-
-
 
                             </div>
                         );
